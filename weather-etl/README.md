@@ -50,6 +50,7 @@ SELECT city,
        ROUND(AVG(temp_min_c), 1) AS avg_low_c,
        SUM(precipitation_mm)     AS total_rain_mm
 FROM daily_weather
+WHERE date BETWEEN '2026-11-26' AND '2026-12-02'
 GROUP BY city;
 ```
 
@@ -80,13 +81,19 @@ copy .env.example .env      # then edit .env
 # 4. Run the test and the pipeline
 python test_pipeline.py
 python pipeline.py
+
+# 5. Optional: load history from Open-Meteo's archive API
+python backfill.py 2020-01-01 2026-12-02
 ```
+
+In production the pipeline runs every day at 8:00 AM from Windows Task Scheduler, appending its output to `pipeline.log`. Missed runs catch up automatically because each run re-fetches the last 7 days and the load is idempotent.
 
 ## Project structure
 
 ```
 weather-etl/
 ├── pipeline.py        Extract, transform and load
+├── backfill.py        One-off historical load (reuses transform and load)
 ├── test_pipeline.py   Test for the transform step
 ├── schema.sql         Table definition
 ├── requirements.txt   Python dependencies

@@ -1,5 +1,5 @@
 import os
-from datetime import date
+from datetime import date, datetime
 
 import psycopg
 import requests
@@ -69,4 +69,4 @@ if __name__ == "__main__":
     for city, (lat, lon) in CITIES.items():
         all_rows += transform(city, extract(lat, lon))
     load(all_rows)
-    print(f"Loaded {len(all_rows)} rows into daily_weather")
+    print(f"{datetime.now():%Y-%m-%d %H:%M} Loaded {len(all_rows)} rows into daily_weather")
