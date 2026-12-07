@@ -2,11 +2,13 @@
   "name": "weather-dashboard",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Next.js dashboard and API for the weather ETL data in Neon Postgres",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

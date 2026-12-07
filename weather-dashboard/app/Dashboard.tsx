@@ -6,6 +6,7 @@ import {
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { describeWeather } from '@/lib/conditions'
+import { adviseFor } from '@/lib/advice'
 
 type CitySummary = {
   city: string
@@ -120,6 +121,7 @@ export default function Dashboard() {
           <section className="city-grid" aria-label="Live conditions in every city">
             {current ? current.map((c) => {
               const w = describeWeather(c.weather_code, c.is_day)
+              const carry = adviseFor(c).carry
               return (
                 <button key={c.city} className="city-card" onClick={() => setCity(c.city)}>
                   <span className="city-card-top">
@@ -131,11 +133,15 @@ export default function Dashboard() {
                     <span className="city-temp">{Math.round(c.temperature_c)}°C</span>
                   </span>
                   <span className="city-meta">{w.label} · {c.humidity_pct}% · {Math.round(c.wind_kmh)}{' '}km/h</span>
+                  <span className="city-carry" title={carry.map((i) => i.text).join(', ')}>
+                    <span className="visually-hidden">Take: </span>
+                    {carry.map((i) => <span key={i.text} aria-label={i.text} role="img">{i.icon}</span>)}
+                  </span>
                 </button>
               )
             }) : <div className="loading">Loading live conditions…</div>}
           </section>
-          <p className="note live-note">Live conditions update every 15 minutes at the source. Times are each city&apos;s local time. Click a city for its history.</p>
+          <p className="note live-note">Live conditions update every 15 minutes at the source. Times are each city&apos;s local time. Icons show what to take; click a city for full advice and its history.</p>
           <RankingCard cities={cities} selected={null} onSelect={setCity} />
         </>
       ) : (
@@ -150,6 +156,7 @@ export default function Dashboard() {
           <p className="note live-note">
             {now ? `Live: updated ${clockTime(now.local_time)} local time in ${city}, refreshes every 10 minutes.` : 'Loading live conditions…'}
           </p>
+          {now && <AdviceCard city={city} now={now} />}
 
           <section className="card">
             <h2>Daily temperature in {city}, last 12 months</h2>
@@ -279,6 +286,33 @@ function RankingCard({ cities, selected, onSelect }: {
           />
         </>
       ) : <div className="loading">Loading…</div>}
+    </section>
+  )
+}
+
+function AdviceCard({ city, now }: { city: string; now: Current }) {
+  const { wear, carry, warning } = adviseFor(now)
+  const conditions = describeWeather(now.weather_code, now.is_day).label.toLowerCase()
+  return (
+    <section className="card advice" aria-label={`What to wear and take in ${city}`}>
+      <h2>What to wear in {city} right now</h2>
+      {warning && <p className="advice-warning"><span aria-hidden="true">⚠️</span> {warning}</p>}
+      <div className="advice-grid">
+        <div>
+          <h3>Wear</h3>
+          <p>{wear}</p>
+        </div>
+        <div>
+          <h3>Take with you</h3>
+          <ul>
+            {carry.map((i) => <li key={i.text}><span aria-hidden="true">{i.icon}</span> {i.text}</li>)}
+          </ul>
+        </div>
+      </div>
+      <p className="note">
+        Based on feels-like {now.feels_like_c}°C, {conditions}, {Math.round(now.wind_kmh)}{' '}km/h wind
+        and {now.humidity_pct}% humidity. Rules of thumb, not a forecast.
+      </p>
     </section>
   )
 }

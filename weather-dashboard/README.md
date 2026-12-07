@@ -21,6 +21,7 @@ flowchart LR
 | Feature | Details |
 |---|---|
 | **Live conditions** | Temperature, feels-like, humidity, wind, rain and a weather icon for every city, shown in each city's local time. The page refreshes them every 10 minutes while open. |
+| **What to wear and take** | Clothing and packing suggestions from the live conditions: an umbrella or rain jacket, sunglasses and sunscreen, water, a windproof layer, plus warnings for storms and extreme heat or cold. Based on the *feels-like* temperature, weather code, wind and humidity. The rules live in [`lib/advice.ts`](lib/advice.ts) and have unit tests. |
 | **All cities view** | Choose *All cities* to see live cards for all 14 cities at once. Click a card to open that city. |
 | **City view** | Live tiles, then the daily high and low for the last 12 months, average rain per month (the rainy seasons), and where the city ranks among all 14. |
 | **Themes** | System, Light, Dark, Sky (frosted glass on a daytime sky) and Midnight (dark glass). The choice is remembered and applied before the page paints, so there's no flash of the wrong theme. |
@@ -45,6 +46,7 @@ flowchart LR
 - **Full-stack Next.js (App Router):** route handlers as the backend, a React client component as the frontend
 - **SQL against cloud Postgres:** aggregation, CTEs and parameterised queries through Neon's serverless driver
 - **API integration:** calling a third-party API for many locations in one request, and mapping WMO weather codes to labels and icons
+- **Turning data into decisions:** rule-based clothing advice from live conditions, unit-tested with Node's built-in test runner
 - **Data visualisation with Recharts:** palette validated for colour blindness, tooltips, table views
 - **Theming with CSS custom properties,** including glass effects, plus loading, error and empty states
 - **Deployment on Vercel,** with secrets in environment variables
@@ -58,6 +60,7 @@ npm install
 # create .env.local with one line:
 # DATABASE_URL=postgresql://...   (Neon: Connect -> pooled connection string)
 npm run dev
+npm test        # unit tests for the clothing advice rules
 ```
 
 Open http://localhost:3000. The live conditions need no setup, because Open-Meteo needs no API key.
@@ -78,7 +81,9 @@ weather-dashboard/
 └── lib/
     ├── db.ts                  database connection and cache headers
     ├── cities.ts              city names and coordinates
-    └── conditions.ts          WMO weather code -> label and icon
+    ├── conditions.ts          WMO weather code -> label and icon
+    ├── advice.ts              what to wear and take, from live conditions
+    └── advice.test.ts         unit tests for the advice rules
 ```
 
 Data comes from the Open-Meteo weather model, not weather-station records.

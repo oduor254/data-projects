@@ -148,7 +148,17 @@ h2 { font-size: 16px; margin: 0 0 4px; }
 .city-icon { font-size: 30px; line-height: 1; }
 .city-temp { font-size: 28px; font-weight: 600; }
 .city-meta { font-size: 13px; color: var(--text-secondary); }
+.city-carry { display: flex; gap: 6px; font-size: 16px; min-height: 22px; }
 @media (prefers-reduced-motion: reduce) { .city-card { transition: none; } .city-card:hover { transform: none; } }
+
+/* What to wear */
+.advice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 8px 0 4px; }
+.advice h3 { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+.advice p { margin: 0; }
+.advice ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.advice-warning { font-weight: 600; color: var(--critical); margin: 4px 0 8px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 800px) { .advice-grid { grid-template-columns: 1fr; gap: 12px; } }
 
 .legend { display: flex; gap: 16px; margin: 8px 0 4px; font-size: 13px; color: var(--text-secondary); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
