@@ -1,69 +1,84 @@
 # World Weather Dashboard: Full-Stack
 
-An interactive dashboard for daily weather in 14 major cities since 2020. The data is loaded every day by my [Python ETL pipeline](../weather-etl/) into a Neon cloud PostgreSQL database. This app adds a backend API and a frontend on top of it.
+**Live demo: https://data-projects-eight.vercel.app/**
+
+An interactive dashboard for 14 major cities that combines **live conditions** (refreshed every few minutes) with **daily history since 2020**. The history is loaded every morning by my [Python ETL pipeline](../weather-etl/) into a Neon cloud PostgreSQL database. This app adds a backend API and a frontend on top.
 
 ```mermaid
 flowchart LR
-    A[Open-Meteo API] --> B[Python ETL<br/>daily schedule]
+    A[Open-Meteo<br/>archive + forecast API] --> B[Python ETL<br/>daily schedule]
     B --> C[(Neon<br/>PostgreSQL)]
-    C --> D[Next.js API routes<br/>/api/cities · /api/weather]
-    D --> E[React dashboard<br/>Vercel]
+    C --> D[Next.js API<br/>/api/cities · /api/weather]
+    A -->|live, every 15 min| E[Next.js API<br/>/api/current]
+    D --> F[React dashboard<br/>on Vercel]
+    E --> F
 ```
+
+**History comes from my own database; "now" comes straight from the live API.** History is queried with SQL, while current conditions change too often to be worth storing.
 
 ## Features
 
-- **City picker** with stat tiles for the latest day: high, low, rain, and average rain per year.
-- **Daily high and low** over the last 12 months, with a hover tooltip.
-- **Average rain per month**, showing each city's rainy seasons.
-- **All 14 cities ranked** by average daily high. Click a bar to switch city.
-- **A data table under every chart**, so no value depends on reading colour.
-- **Light and dark mode**, and a layout that works on phones.
+| Feature | Details |
+|---|---|
+| **Live conditions** | Temperature, feels-like, humidity, wind, rain and a weather icon for every city, shown in each city's local time. The page refreshes them every 10 minutes while open. |
+| **All cities view** | Choose *All cities* to see live cards for all 14 cities at once. Click a card to open that city. |
+| **City view** | Live tiles, then the daily high and low for the last 12 months, average rain per month (the rainy seasons), and where the city ranks among all 14. |
+| **Themes** | System, Light, Dark, Sky (frosted glass on a daytime sky) and Midnight (dark glass). The choice is remembered and applied before the page paints, so there's no flash of the wrong theme. |
+| **Accessible charts** | Colour-blind-safe palette (validated for every theme), a hover tooltip on every chart, and a *Show data table* option under every chart, so no value depends on colour alone. |
+| **Responsive** | Works on phones: tiles and city cards reflow into two columns. |
 
 ## Backend: the API
 
-| Endpoint | Returns |
-|---|---|
-| `GET /api/cities` | One summary row per city: average high and low, rain per year, date range |
-| `GET /api/weather?city=Nairobi` | The last 365 days of daily data, plus average rain per calendar month |
+| Endpoint | Source | Returns | Cached for |
+|---|---|---|---|
+| `GET /api/cities` | Neon Postgres | One summary row per city: average high and low, rain per year, date range | 1 hour |
+| `GET /api/weather?city=Nairobi` | Neon Postgres | The last 365 days of daily data, plus average rain per calendar month | 1 hour |
+| `GET /api/current` | Open-Meteo (live) | Current conditions for all 14 cities, fetched in **one** upstream request | 10 minutes |
 
-- **SQL runs in the API routes** through Neon's serverless driver. Every value is sent as a **query parameter**, never pasted into the SQL text, so the API is safe from SQL injection.
-- **Input is validated:** a missing city returns `400`, and an unknown city returns `404`.
-- **Responses are cached** at the CDN for an hour (`s-maxage=3600`). The data changes once a day, so most visits never reach the database.
-- **The connection string lives in the `DATABASE_URL` environment variable** and is never in the code.
+- **Safe SQL:** every value is sent as a query parameter, never pasted into the SQL text, so the API is protected from SQL injection.
+- **Input validation:** a missing city returns `400`, and an unknown city returns `404`. If the live weather service is down, `/api/current` returns `502` and the page shows an error message instead of breaking.
+- **Caching:** responses are cached at Vercel's CDN. The history changes once a day and the live data every 15 minutes, so most visits never reach the database or the weather service. This also keeps usage within Open-Meteo's free limits.
+- **Secrets:** the database connection string lives only in the `DATABASE_URL` environment variable, in Vercel and in a local `.env.local` that is never committed.
 
 ## Skills shown
 
-- Full-stack Next.js (App Router): route handlers as the backend, React for the frontend
-- SQL aggregation, CTEs and parameterised queries against a cloud Postgres
-- Data visualisation with Recharts: a colour-blind-safe palette, tooltips, table views, dark mode
-- Loading, empty and error states, and responsive layout
-- Deployment on Vercel, with secrets in environment variables
+- **Full-stack Next.js (App Router):** route handlers as the backend, a React client component as the frontend
+- **SQL against cloud Postgres:** aggregation, CTEs and parameterised queries through Neon's serverless driver
+- **API integration:** calling a third-party API for many locations in one request, and mapping WMO weather codes to labels and icons
+- **Data visualisation with Recharts:** palette validated for colour blindness, tooltips, table views
+- **Theming with CSS custom properties,** including glass effects, plus loading, error and empty states
+- **Deployment on Vercel,** with secrets in environment variables
 
 ## Run it locally
 
-You need Node.js 20+ and the `daily_weather` table in a Postgres database (see the ETL project).
+You need Node.js 20+ and the `daily_weather` table in a Postgres database (see the [ETL project](../weather-etl/)).
 
 ```powershell
 npm install
 # create .env.local with one line:
-# DATABASE_URL=postgresql://...  (Neon's pooled connection string)
+# DATABASE_URL=postgresql://...   (Neon: Connect -> pooled connection string)
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. The live conditions need no setup, because Open-Meteo needs no API key.
 
 ## Project structure
 
 ```
 weather-dashboard/
 ├── app/
-│   ├── api/cities/route.ts    GET /api/cities
-│   ├── api/weather/route.ts   GET /api/weather?city=...
-│   ├── Dashboard.tsx          the page: tiles, charts, tables
-│   ├── globals.css            colours (light and dark), layout
-│   ├── layout.tsx, page.tsx
+│   ├── api/cities/route.ts    GET /api/cities         (Postgres)
+│   ├── api/weather/route.ts   GET /api/weather?city=  (Postgres)
+│   ├── api/current/route.ts   GET /api/current        (live, Open-Meteo)
+│   ├── Dashboard.tsx          the page: views, tiles, charts, tables, theme picker
+│   ├── globals.css            the five themes and the layout
+│   ├── layout.tsx             applies the saved theme before first paint
+│   ├── page.tsx
 │   └── icon.svg
-└── lib/db.ts                  database connection and cache headers
+└── lib/
+    ├── db.ts                  database connection and cache headers
+    ├── cities.ts              city names and coordinates
+    └── conditions.ts          WMO weather code -> label and icon
 ```
 
 Data comes from the Open-Meteo weather model, not weather-station records.

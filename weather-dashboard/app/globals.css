@@ -1,7 +1,10 @@
+/* ---------- Themes: each is one set of variables ---------- */
 :root {
   color-scheme: light;
-  --page: #f9f9f9;
-  --surface: #ffffff;
+  --page-bg: #f9f9f9;
+  --surface: #ffffff;        /* cards (may be translucent) */
+  --surface-solid: #ffffff;  /* tooltips, menus, sticky headers */
+  --glass: none;             /* backdrop blur behind cards */
   --text-primary: #191919;
   --text-secondary: #666666;
   --grid: #e7e7e7;
@@ -13,11 +16,13 @@
   --critical: #dc3c3d;
 }
 
+/* Dark: used for "System" when the OS is dark, and for the explicit Dark theme */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     color-scheme: dark;
-    --page: #0b0b0b;
+    --page-bg: #0b0b0b;
     --surface: #191919;
+    --surface-solid: #191919;
     --text-primary: #efefef;
     --text-secondary: #9c9c9c;
     --grid: #303030;
@@ -28,12 +33,61 @@
     --muted-bar: #474747;
   }
 }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page-bg: #0b0b0b;
+  --surface: #191919;
+  --surface-solid: #191919;
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.1);
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --muted-bar: #474747;
+}
 
+/* Sky: frosted-glass cards on a daytime sky (light palette) */
+:root[data-theme='sky'] {
+  color-scheme: light;
+  --page-bg: linear-gradient(180deg, #5fa4e6 0%, #9fcbf3 40%, #e3f0fb 100%);
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface-solid: #ffffff;
+  --glass: blur(14px);
+  --text-primary: #0f2236;
+  --text-secondary: #3b536e;
+  --grid: rgba(15, 34, 54, 0.12);
+  --axis: rgba(15, 34, 54, 0.3);
+  --border: rgba(255, 255, 255, 0.75);
+  --muted-bar: rgba(15, 34, 54, 0.22);
+}
+
+/* Midnight: dark glass on a night gradient (dark palette) */
+:root[data-theme='midnight'] {
+  color-scheme: dark;
+  --page-bg: radial-gradient(1100px 600px at 15% 0%, #283466 0%, transparent 60%),
+             linear-gradient(160deg, #0c1124 0%, #151b36 55%, #0a0d1b 100%);
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-solid: #1a2042;
+  --glass: blur(14px);
+  --text-primary: #eef1ff;
+  --text-secondary: #a6aed4;
+  --grid: rgba(255, 255, 255, 0.08);
+  --axis: rgba(255, 255, 255, 0.22);
+  --border: rgba(255, 255, 255, 0.1);
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --muted-bar: rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- Layout ---------- */
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--page);
+  min-height: 100vh;
+  background: var(--page-bg);
   color: var(--text-primary);
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.5;
@@ -42,29 +96,59 @@ body {
 .page { max-width: 1120px; margin: 0 auto; padding: 32px 20px 48px; }
 
 .header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.header > div:first-child { max-width: 640px; }
 h1 { font-size: 28px; margin: 0; letter-spacing: -0.01em; }
 h2 { font-size: 16px; margin: 0 0 4px; }
 .subtitle, .note { color: var(--text-secondary); margin: 4px 0 0; font-size: 14px; }
+.live-note { margin: 0 0 12px; font-size: 13px; }
 
+.controls { display: flex; gap: 12px; flex-wrap: wrap; }
 .picker { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-secondary); }
 .picker select {
   font: inherit; font-size: 15px; color: var(--text-primary);
-  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  padding: 8px 12px; min-width: 200px; min-height: 40px;
+  background: var(--surface-solid); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 12px; min-width: 160px; min-height: 40px;
 }
 .picker select:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
 .error { color: var(--critical); font-weight: 600; }
 
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
-.tile, .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.tile, .card, .city-card {
+  background: var(--surface);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 8px; }
 .tile { padding: 16px; }
 .tile-label { font-size: 13px; color: var(--text-secondary); margin: 0; }
-.tile-value { font-size: 28px; font-weight: 600; margin: 4px 0 0; }
+.tile-value { font-size: 28px; font-weight: 600; margin: 4px 0 0; display: flex; align-items: center; gap: 8px; }
+.tile-icon { font-size: 26px; }
+.tile-note { font-size: 13px; color: var(--text-secondary); margin: 2px 0 0; }
 
 .card { padding: 20px; margin-bottom: 12px; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .two-col .card { margin-bottom: 0; }
+
+/* All-cities view */
+.city-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.city-card {
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.city-card:hover { transform: translateY(-2px); border-color: var(--series-1); }
+.city-card:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.city-card-top { display: flex; justify-content: space-between; font-size: 14px; }
+.city-name { font-weight: 600; }
+.city-time { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.city-card-main { display: flex; align-items: center; gap: 10px; }
+.city-icon { font-size: 30px; line-height: 1; }
+.city-temp { font-size: 28px; font-weight: 600; }
+.city-meta { font-size: 13px; color: var(--text-secondary); }
+@media (prefers-reduced-motion: reduce) { .city-card { transition: none; } .city-card:hover { transform: none; } }
 
 .legend { display: flex; gap: 16px; margin: 8px 0 4px; font-size: 13px; color: var(--text-secondary); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -72,16 +156,16 @@ h2 { font-size: 16px; margin: 0 0 4px; }
 .key-high { background: var(--series-2); }
 .key-low { background: var(--series-1); }
 
-.loading { height: 300px; display: grid; place-items: center; color: var(--text-secondary); }
+.loading { min-height: 200px; display: grid; place-items: center; color: var(--text-secondary); grid-column: 1 / -1; }
 
-/* Recharts: marks take series colors, all text takes text tokens */
+/* ---------- Recharts: marks take series colors, all text takes text tokens ---------- */
 .recharts-cartesian-grid line { stroke: var(--grid); }
 .recharts-cartesian-axis-line { stroke: var(--axis); }
 .recharts-cartesian-axis-tick-value { fill: var(--text-secondary); font-size: 12px; }
-/* lines are drawn in currentColor, so line and hover dot share one color */
+/* lines are drawn in currentColor, so each line takes its series color */
 .series-high { color: var(--series-2); }
 .series-low { color: var(--series-1); }
-.dot-high, .dot-low { stroke: var(--surface); stroke-width: 2px; }
+.dot-high, .dot-low { stroke: var(--surface-solid); stroke-width: 2px; }
 .dot-high { fill: var(--series-2); }
 .dot-low { fill: var(--series-1); }
 .recharts-tooltip-cursor { stroke: var(--axis); }
@@ -93,7 +177,8 @@ path.bar-muted { fill: var(--muted-bar); }
 .bar-label { fill: var(--text-secondary); font-size: 12px; }
 
 .tooltip {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface-solid); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px;
   padding: 8px 12px; font-size: 13px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 .tooltip p { margin: 0; }
@@ -105,7 +190,7 @@ path.bar-muted { fill: var(--muted-bar); }
 .table-scroll { max-height: 280px; overflow: auto; margin-top: 8px; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--grid); }
-th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-solid); }
 td.num, th.num { text-align: right; }
 
 .footer { margin-top: 32px; color: var(--text-secondary); font-size: 13px; }
@@ -114,5 +199,4 @@ td.num, th.num { text-align: right; }
 @media (max-width: 800px) {
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .two-col { grid-template-columns: 1fr; }
-  .two-col .card { margin-bottom: 0; }
 }

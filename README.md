@@ -1,9 +1,52 @@
 # Data Analytics Projects
 
-A collection of small, focused projects, one for each core data analytics skill.
+Small, focused projects, one for each core data analytics skill. The first three are connected: a pipeline collects real data, SQL analyses it, and a full-stack dashboard puts it online.
+
+**Live dashboard: https://data-projects-eight.vercel.app/**
 
 | Project | Skill | Summary |
 |---|---|---|
-| [Weather ETL Pipeline](weather-etl/) | Python, APIs, PostgreSQL | Pulls daily weather for 14 major cities from a public API, cleans it, and loads it into PostgreSQL on a daily schedule. |
-| [SQL Weather Analysis](sql-weather-analysis/) | SQL | Six questions answered on that data, from aggregates to window functions and gaps-and-islands. |
-| [World Weather Dashboard](weather-dashboard/) | Full-stack: Next.js, API, Postgres | An interactive dashboard and API on top of the pipeline's data in Neon cloud Postgres. |
+| [Weather ETL Pipeline](weather-etl/) | Python, REST APIs, PostgreSQL, scheduling | Pulls daily weather for 14 major cities from a public API, cleans it, and loads it into local and cloud PostgreSQL every day. 35,000+ rows since 2020. |
+| [SQL Weather Analysis](sql-weather-analysis/) | SQL | Six questions answered on that data, from aggregates to window functions and a gaps-and-islands query. |
+| [World Weather Dashboard](weather-dashboard/) | Full-stack: Next.js, API design, Postgres, Vercel | Live conditions plus history for all 14 cities, with five themes. [Live demo](https://data-projects-eight.vercel.app/) |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    A[Open-Meteo API] --> B[weather-etl<br/>Python, daily]
+    B --> C[(PostgreSQL<br/>local + Neon cloud)]
+    C --> D[sql-weather-analysis<br/>SQL in pgAdmin]
+    C --> E[weather-dashboard<br/>Next.js API]
+    A -->|live| E
+    E --> F[Dashboard on Vercel]
+```
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Data collection | Python, `requests`, REST APIs, JSON |
+| Storage | PostgreSQL 18 (local), Neon (cloud Postgres) |
+| Analysis | SQL: CTEs, window functions (`RANK`, `LAG`, rolling sums), gaps and islands |
+| Automation | GitHub Actions workflow, Windows Task Scheduler |
+| Backend | Next.js API routes, parameterised SQL, CDN caching |
+| Frontend | React, TypeScript, Recharts, CSS themes |
+| Deployment | Vercel, GitHub |
+
+## Practices used throughout
+
+- **Credentials never in code:** `.env` files are ignored by Git, and secrets are kept in GitHub and Vercel's encrypted settings.
+- **Idempotent loads:** re-running the pipeline never duplicates data.
+- **Tested before loading:** a unit test runs before each scheduled load.
+- **Honest data notes:** every project states the limits of its data, such as model data versus weather stations, and periods too short to show trends.
+
+## Repository layout
+
+```
+data-projects/
+├── .github/workflows/      daily ETL schedule (GitHub Actions)
+├── weather-etl/            Python pipeline: extract, transform, load
+├── sql-weather-analysis/   six analysis queries and their findings
+└── weather-dashboard/      Next.js API and dashboard
+```

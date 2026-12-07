@@ -5,6 +5,7 @@ import {
   Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
+import { describeWeather } from '@/lib/conditions'
 
 type CitySummary = {
   city: string
@@ -14,12 +15,32 @@ type CitySummary = {
   first_date: string
   last_date: string
 }
+type Current = {
+  city: string
+  local_time: string
+  temperature_c: number
+  feels_like_c: number
+  humidity_pct: number
+  precipitation_mm: number
+  wind_kmh: number
+  weather_code: number
+  is_day: boolean
+}
 type Day = { date: string; high: number; low: number; rain: number }
 type Month = { month: number; rain_mm: number }
 type CityData = { city: string; daily: Day[]; monthly: Month[] }
 
+const ALL = 'All cities'
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const REPO_URL = 'https://github.com/oduor254/data-projects'
+const LIVE_REFRESH_MS = 10 * 60 * 1000
+const THEMES = [
+  { id: 'system', label: 'System' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+  { id: 'sky', label: 'Sky' },
+  { id: 'midnight', label: 'Midnight' },
+]
 
 async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url)
@@ -32,8 +53,12 @@ function formatDate(iso: string, options: Intl.DateTimeFormatOptions = { day: 'n
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' })
 }
 
+// '2026-12-07T14:15' (already the city's local time) -> '14:15'
+const clockTime = (localIso: string) => localIso.slice(11, 16)
+
 export default function Dashboard() {
   const [cities, setCities] = useState<CitySummary[] | null>(null)
+  const [current, setCurrent] = useState<Current[] | null>(null)
   const [city, setCity] = useState('Nairobi')
   const [data, setData] = useState<CityData | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -42,7 +67,16 @@ export default function Dashboard() {
     fetchJson<CitySummary[]>('/api/cities').then(setCities).catch((e) => setError(e.message))
   }, [])
 
+  // Live conditions: load now, then refresh every 10 minutes while the page is open.
   useEffect(() => {
+    const load = () => fetchJson<Current[]>('/api/current').then(setCurrent).catch((e) => setError(e.message))
+    load()
+    const timer = setInterval(load, LIVE_REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    if (city === ALL) return
     let cancelled = false // ignore a slow reply for a city the user has already left
     setData(null)
     fetchJson<CityData>(`/api/weather?city=${encodeURIComponent(city)}`)
@@ -52,8 +86,9 @@ export default function Dashboard() {
   }, [city])
 
   const summary = cities?.find((c) => c.city === city)
-  const latest = data?.daily.at(-1)
+  const now = current?.find((c) => c.city === city)
   const monthly = data?.monthly.map((m) => ({ ...m, name: MONTHS[m.month - 1] }))
+  const cityNames = (cities ?? current ?? []).map((c) => c.city).sort((a, b) => a.localeCompare(b))
 
   return (
     <main className="page">
@@ -61,130 +96,213 @@ export default function Dashboard() {
         <div>
           <h1>World Weather Dashboard</h1>
           <p className="subtitle">
-            Daily weather for 14 cities since 2020, loaded every morning by a Python ETL pipeline into Postgres.
+            Live conditions and daily history for 14 cities. History is loaded every morning by a Python ETL
+            pipeline into Postgres.
           </p>
         </div>
-        <label className="picker">
-          City
-          <select value={city} onChange={(e) => setCity(e.target.value)}>
-            {(cities ?? [{ city } as CitySummary])
-              .map((c) => c.city)
-              .sort((a, b) => a.localeCompare(b))
-              .map((name) => <option key={name}>{name}</option>)}
-          </select>
-        </label>
+        <div className="controls">
+          <label className="picker">
+            City
+            <select value={city} onChange={(e) => setCity(e.target.value)}>
+              <option>{ALL}</option>
+              {(cityNames.length ? cityNames : [city]).filter((n) => n !== ALL)
+                .map((name) => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+          <ThemePicker />
+        </div>
       </header>
 
       {error && <p role="alert" className="error">Couldn&apos;t load the data: {error}. Try refreshing the page.</p>}
 
-      <section className="tiles" aria-label={`Latest conditions in ${city}`}>
-        <Tile label={latest ? `High on ${formatDate(latest.date)}` : 'Latest high'} value={latest ? `${latest.high}°C` : '–'} />
-        <Tile label={latest ? `Low on ${formatDate(latest.date)}` : 'Latest low'} value={latest ? `${latest.low}°C` : '–'} />
-        <Tile label="Rain that day" value={latest ? `${latest.rain} mm` : '–'} />
-        <Tile label="Average rain per year" value={summary ? `${summary.rain_per_year_mm.toLocaleString('en-GB')} mm` : '–'} />
-      </section>
+      {city === ALL ? (
+        <>
+          <section className="city-grid" aria-label="Live conditions in every city">
+            {current ? current.map((c) => {
+              const w = describeWeather(c.weather_code, c.is_day)
+              return (
+                <button key={c.city} className="city-card" onClick={() => setCity(c.city)}>
+                  <span className="city-card-top">
+                    <span className="city-name">{c.city}</span>
+                    <span className="city-time">{clockTime(c.local_time)}</span>
+                  </span>
+                  <span className="city-card-main">
+                    <span className="city-icon" aria-hidden="true">{w.icon}</span>
+                    <span className="city-temp">{Math.round(c.temperature_c)}°C</span>
+                  </span>
+                  <span className="city-meta">{w.label} · {c.humidity_pct}% · {Math.round(c.wind_kmh)}{' '}km/h</span>
+                </button>
+              )
+            }) : <div className="loading">Loading live conditions…</div>}
+          </section>
+          <p className="note live-note">Live conditions update every 15 minutes at the source. Times are each city&apos;s local time. Click a city for its history.</p>
+          <RankingCard cities={cities} selected={null} onSelect={setCity} />
+        </>
+      ) : (
+        <>
+          <section className="tiles" aria-label={`Live conditions in ${city}`}>
+            <NowTile now={now} />
+            <Tile label="Humidity" value={now ? `${now.humidity_pct}%` : '–'} />
+            <Tile label="Wind" value={now ? `${Math.round(now.wind_kmh)} km/h` : '–'} />
+            <Tile label="Rain now" value={now ? `${now.precipitation_mm} mm` : '–'}
+              note={summary ? `${summary.rain_per_year_mm.toLocaleString('en-GB')} mm in an average year` : undefined} />
+          </section>
+          <p className="note live-note">
+            {now ? `Live: updated ${clockTime(now.local_time)} local time in ${city}, refreshes every 10 minutes.` : 'Loading live conditions…'}
+          </p>
 
-      <section className="card">
-        <h2>Daily temperature in {city}, last 12 months</h2>
-        <div className="legend" aria-hidden="true">
-          <span><i className="key key-high" /> Daily high</span>
-          <span><i className="key key-low" /> Daily low</span>
-        </div>
-        {data ? (
-          <>
-            <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={data.daily} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-                <CartesianGrid vertical={false} />
-                <XAxis
-                  dataKey="date" tickLine={false} minTickGap={24}
-                  ticks={data.daily.filter((d) => d.date.endsWith('-01')).map((d) => d.date)}
-                  tickFormatter={(d: string) => formatDate(d, { month: 'short', year: '2-digit' })}
+          <section className="card">
+            <h2>Daily temperature in {city}, last 12 months</h2>
+            <div className="legend" aria-hidden="true">
+              <span><i className="key key-high" /> Daily high</span>
+              <span><i className="key key-low" /> Daily low</span>
+            </div>
+            {data ? (
+              <>
+                <ResponsiveContainer width="100%" height={300}>
+                  <LineChart data={data.daily} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis
+                      dataKey="date" tickLine={false} minTickGap={24}
+                      ticks={data.daily.filter((d) => d.date.endsWith('-01')).map((d) => d.date)}
+                      tickFormatter={(d: string) => formatDate(d, { month: 'short', year: '2-digit' })}
+                    />
+                    {/* fit the data: winter lows in London or Paris go below 0° */}
+                    <YAxis unit="°" width={40} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
+                    <Tooltip content={TempTooltip} />
+                    <Line className="series-high" dataKey="high" name="High" stroke="currentColor" strokeWidth={2}
+                      dot={false} activeDot={{ r: 5, className: 'dot-high' }} isAnimationActive={false} />
+                    <Line className="series-low" dataKey="low" name="Low" stroke="currentColor" strokeWidth={2}
+                      dot={false} activeDot={{ r: 5, className: 'dot-low' }} isAnimationActive={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+                <TableView
+                  headers={['Date', 'High °C', 'Low °C', 'Rain mm']}
+                  rows={data.daily.map((d) => [formatDate(d.date), d.high, d.low, d.rain])}
                 />
-                {/* fit the data: winter lows in London or Paris go below 0° */}
-                <YAxis unit="°" width={40} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
-                <Tooltip content={TempTooltip} />
-                <Line className="series-high" dataKey="high" name="High" stroke="currentColor" strokeWidth={2}
-                  dot={false} activeDot={{ r: 5, className: 'dot-high' }} isAnimationActive={false} />
-                <Line className="series-low" dataKey="low" name="Low" stroke="currentColor" strokeWidth={2}
-                  dot={false} activeDot={{ r: 5, className: 'dot-low' }} isAnimationActive={false} />
-              </LineChart>
-            </ResponsiveContainer>
-            <TableView
-              headers={['Date', 'High °C', 'Low °C', 'Rain mm']}
-              rows={data.daily.map((d) => [formatDate(d.date), d.high, d.low, d.rain])}
-            />
-          </>
-        ) : <div className="loading">Loading…</div>}
-      </section>
+              </>
+            ) : <div className="loading">Loading…</div>}
+          </section>
 
-      <div className="two-col">
-        <section className="card">
-          <h2>Average rain per month in {city} (mm)</h2>
-          <p className="note">Monthly totals averaged across complete months since 2020.</p>
-          {monthly ? (
-            <>
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={monthly} margin={{ top: 16, right: 8, bottom: 0, left: 0 }}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="name" tickLine={false} minTickGap={4} />
-                  <YAxis width={40} tickLine={false} axisLine={false} tickCount={4} />
-                  <Tooltip content={RainTooltip} />
-                  <Bar className="series-rain" dataKey="rain_mm" maxBarSize={24} radius={[4, 4, 0, 0]}
-                    isAnimationActive={false} />
-                </BarChart>
-              </ResponsiveContainer>
-              <TableView headers={['Month', 'Rain mm']} rows={monthly.map((m) => [m.name, m.rain_mm])} />
-            </>
-          ) : <div className="loading">Loading…</div>}
-        </section>
-
-        <section className="card">
-          <h2>Average daily high, all 14 cities</h2>
-          <p className="note">Since 2020. Click a bar to switch city.</p>
-          {cities ? (
-            <>
-              <ResponsiveContainer width="100%" height={cities.length * 26 + 16}>
-                <BarChart data={cities} layout="vertical" margin={{ top: 0, right: 40, bottom: 0, left: 0 }}>
-                  <XAxis type="number" hide domain={[0, 'dataMax']} />
-                  <YAxis type="category" dataKey="city" width={96} tickLine={false} axisLine={false} interval={0} />
-                  <Tooltip content={CityTooltip} cursor={false} />
-                  <Bar dataKey="avg_high_c" barSize={14} radius={[0, 4, 4, 0]} isAnimationActive={false}
-                    className="bar-clickable"
-                    onClick={(entry: { payload?: CitySummary }) => entry.payload && setCity(entry.payload.city)}>
-                    {cities.map((c) => (
-                      <Cell key={c.city} className={c.city === city ? 'bar-selected' : 'bar-muted'} />
-                    ))}
-                    <LabelList dataKey="avg_high_c" position="right" className="bar-label"
-                      formatter={(v: unknown) => `${Number(v).toFixed(1)}°`} />
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-              <TableView
-                headers={['City', 'Avg high °C', 'Avg low °C', 'Rain mm/yr']}
-                rows={cities.map((c) => [c.city, c.avg_high_c, c.avg_low_c, c.rain_per_year_mm])}
-              />
-            </>
-          ) : <div className="loading">Loading…</div>}
-        </section>
-      </div>
+          <div className="two-col">
+            <section className="card">
+              <h2>Average rain per month in {city} (mm)</h2>
+              <p className="note">Monthly totals averaged across complete months since 2020.</p>
+              {monthly ? (
+                <>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <BarChart data={monthly} margin={{ top: 16, right: 8, bottom: 0, left: 0 }}>
+                      <CartesianGrid vertical={false} />
+                      <XAxis dataKey="name" tickLine={false} minTickGap={4} />
+                      <YAxis width={40} tickLine={false} axisLine={false} tickCount={4} />
+                      <Tooltip content={RainTooltip} />
+                      <Bar className="series-rain" dataKey="rain_mm" maxBarSize={24} radius={[4, 4, 0, 0]}
+                        isAnimationActive={false} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                  <TableView headers={['Month', 'Rain mm']} rows={monthly.map((m) => [m.name, m.rain_mm])} />
+                </>
+              ) : <div className="loading">Loading…</div>}
+            </section>
+            <RankingCard cities={cities} selected={city} onSelect={setCity} />
+          </div>
+        </>
+      )}
 
       <footer className="footer">
         <p>
           Data: <a href="https://open-meteo.com/">Open-Meteo</a> weather model (not station records).
-          Pipeline: Python ETL → Neon Postgres → Next.js API routes → this page.{' '}
+          History: Python ETL → Neon Postgres → Next.js API. Live: Open-Meteo → Next.js API.{' '}
           <a href={REPO_URL}>Source code on GitHub</a>
-          {summary && <> · Data through {formatDate(summary.last_date)}</>}
+          {cities?.[0] && <> · History through {formatDate(cities[0].last_date)}</>}
         </p>
       </footer>
     </main>
   )
 }
 
-function Tile({ label, value }: { label: string; value: string }) {
+function ThemePicker() {
+  const [theme, setTheme] = useState('system')
+  useEffect(() => { setTheme(localStorage.getItem('theme') ?? 'system') }, [])
+
+  function choose(next: string) {
+    setTheme(next)
+    if (next === 'system') {
+      delete document.documentElement.dataset.theme
+      localStorage.removeItem('theme')
+    } else {
+      document.documentElement.dataset.theme = next
+      localStorage.setItem('theme', next)
+    }
+  }
+
+  return (
+    <label className="picker">
+      Theme
+      <select value={theme} onChange={(e) => choose(e.target.value)}>
+        {THEMES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+      </select>
+    </label>
+  )
+}
+
+function RankingCard({ cities, selected, onSelect }: {
+  cities: CitySummary[] | null
+  selected: string | null
+  onSelect: (city: string) => void
+}) {
+  return (
+    <section className="card">
+      <h2>Average daily high, all 14 cities</h2>
+      <p className="note">Since 2020. Click a bar to open that city.</p>
+      {cities ? (
+        <>
+          <ResponsiveContainer width="100%" height={cities.length * 26 + 16}>
+            <BarChart data={cities} layout="vertical" margin={{ top: 0, right: 40, bottom: 0, left: 0 }}>
+              <XAxis type="number" hide domain={[0, 'dataMax']} />
+              <YAxis type="category" dataKey="city" width={96} tickLine={false} axisLine={false} interval={0} />
+              <Tooltip content={CityTooltip} cursor={false} />
+              <Bar dataKey="avg_high_c" barSize={14} radius={[0, 4, 4, 0]} isAnimationActive={false}
+                className="bar-clickable"
+                onClick={(entry: { payload?: CitySummary }) => entry.payload && onSelect(entry.payload.city)}>
+                {cities.map((c) => (
+                  <Cell key={c.city} className={selected === null || c.city === selected ? 'bar-selected' : 'bar-muted'} />
+                ))}
+                <LabelList dataKey="avg_high_c" position="right" className="bar-label"
+                  formatter={(v: unknown) => `${Number(v).toFixed(1)}°`} />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+          <TableView
+            headers={['City', 'Avg high °C', 'Avg low °C', 'Rain mm/yr']}
+            rows={cities.map((c) => [c.city, c.avg_high_c, c.avg_low_c, c.rain_per_year_mm])}
+          />
+        </>
+      ) : <div className="loading">Loading…</div>}
+    </section>
+  )
+}
+
+function NowTile({ now }: { now?: Current }) {
+  const w = now && describeWeather(now.weather_code, now.is_day)
+  return (
+    <div className="tile">
+      <p className="tile-label">Now</p>
+      <p className="tile-value">
+        {w && <span className="tile-icon" aria-hidden="true">{w.icon}</span>}
+        {now ? `${now.temperature_c}°C` : '–'}
+      </p>
+      {now && w && <p className="tile-note">{w.label} · feels like {now.feels_like_c}°C</p>}
+    </div>
+  )
+}
+
+function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="tile">
       <p className="tile-label">{label}</p>
       <p className="tile-value">{value}</p>
+      {note && <p className="tile-note">{note}</p>}
     </div>
   )
 }
@@ -224,7 +342,7 @@ function TempTooltip({ active, payload, label }: any) {
 
 function RainTooltip({ active, payload }: any) {
   if (!active || !payload?.length) return null
-  const m = payload[0].payload as Month & { name: string }
+  const m = payload[0].payload as Month
   return (
     <div className="tooltip">
       <p className="tooltip-title">{MONTHS[m.month - 1]}</p>
