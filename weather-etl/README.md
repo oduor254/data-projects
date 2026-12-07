@@ -1,13 +1,13 @@
 # Weather ETL Pipeline: API → PostgreSQL
 
-A Python pipeline that pulls real daily weather data for **Nairobi** and **Mombasa** from a public API, cleans it, and loads it into a PostgreSQL database, ready for SQL analysis.
+A Python pipeline that pulls real daily weather for **14 major cities** (Nairobi, Mombasa, Lagos, Cairo, Johannesburg, London, Paris, New York, São Paulo, Tokyo, Mumbai, Singapore, Dubai and Sydney) from a public API, cleans it, and loads it into PostgreSQL. The cloud copy in Neon feeds the [weather dashboard](../weather-dashboard/).
 
 ```mermaid
 flowchart LR
     A[Open-Meteo API] -->|HTTP GET, JSON| B[Extract]
     B --> C[Transform<br/>columns → rows, types, drop empty days]
     C --> D[Load<br/>upsert]
-    D --> E[(PostgreSQL<br/>daily_weather)]
+    D --> E[(PostgreSQL<br/>daily_weather<br/>local + Neon cloud)]
 ```
 
 ## What it does
@@ -25,8 +25,10 @@ flowchart LR
 - Table design in SQL: data types, `NOT NULL`, a composite primary key, an audit column
 - Idempotent loading with `INSERT ... ON CONFLICT DO UPDATE`
 - Parameterised queries (safe from SQL injection) and transactions with `psycopg`
-- Keeping credentials out of code with a `.env` file
-- A unit test for the transform step
+- Keeping credentials out of code with a `.env` file and environment variables
+- Handling API rate limits (HTTP 429) with a bounded retry
+- Per-city time zones, so each city's "day" is its own local day
+- A unit test for the transform step, run before every scheduled load
 
 ## The table
 
@@ -50,7 +52,8 @@ SELECT city,
        ROUND(AVG(temp_min_c), 1) AS avg_low_c,
        SUM(precipitation_mm)     AS total_rain_mm
 FROM daily_weather
-WHERE date BETWEEN '2026-11-26' AND '2026-12-02'
+WHERE city IN ('Nairobi', 'Mombasa')
+  AND date BETWEEN '2026-11-26' AND '2026-12-02'
 GROUP BY city;
 ```
 
@@ -83,10 +86,14 @@ python test_pipeline.py
 python pipeline.py
 
 # 5. Optional: load history from Open-Meteo's archive API
-python backfill.py 2020-01-01 2026-12-02
+python backfill.py 2020-01-01 2026-12-06
 ```
 
-In production the pipeline runs every day at 8:00 AM from Windows Task Scheduler, appending its output to `pipeline.log`. Missed runs catch up automatically because each run re-fetches the last 7 days and the load is idempotent.
+## Scheduling
+
+The GitHub Actions workflow [`.github/workflows/weather-etl.yml`](../.github/workflows/weather-etl.yml) is set up to run the test and then the pipeline every day at 05:00 UTC, reading the Neon connection string from an encrypted repository secret. The same code also runs from Windows Task Scheduler against a local database; only the `DATABASE_URL` environment variable changes.
+
+Missed runs catch up automatically, because each run re-fetches the last 7 days and the load is idempotent.
 
 ## Project structure
 
