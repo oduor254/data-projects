@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
+import ThemeButton from './ThemeButton'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'World Weather Dashboard',
-  description: 'Live conditions and daily weather history for 14 major cities, from a Python ETL pipeline into Neon Postgres.',
+  title: { default: 'Data Projects', template: '%s | Data Projects' },
+  description: 'Data analytics portfolio: a Python ETL pipeline, SQL analysis and a full-stack weather dashboard, all on real data.',
 }
 
 // Apply the saved theme before the first paint, so the page never flashes the wrong colors.
@@ -15,7 +17,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: applySavedTheme }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <nav className="topbar" aria-label="Projects">
+          <Link href="/" className="topbar-home">Data Projects</Link>
+          <div className="topbar-links">
+            <Link href="/etl">ETL pipeline</Link>
+            <Link href="/sql">SQL analysis</Link>
+            <Link href="/weather">Dashboard</Link>
+          </div>
+          <ThemeButton />
+        </nav>
+        {children}
+      </body>
     </html>
   )
 }

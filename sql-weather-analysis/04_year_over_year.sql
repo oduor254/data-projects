@@ -7,6 +7,7 @@ WITH yearly AS (
         ROUND(AVG(temp_max_c), 2)  AS avg_high_c
     FROM daily_weather
     WHERE date < '2026-01-01'   -- complete years only
+      AND city IN ('Nairobi', 'Mombasa')
     GROUP BY city, year
 )
 SELECT

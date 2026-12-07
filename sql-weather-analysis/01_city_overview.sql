@@ -11,5 +11,6 @@ SELECT
     ROUND(100.0 * COUNT(*) FILTER (WHERE precipitation_mm >= 1) / COUNT(*), 1)
                                                AS pct_rainy_days
 FROM daily_weather
+WHERE city IN ('Nairobi', 'Mombasa')
 GROUP BY city
 ORDER BY city;

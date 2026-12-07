@@ -7,6 +7,7 @@ WITH ranked AS (
         temp_max_c,
         RANK() OVER (PARTITION BY city ORDER BY temp_max_c DESC) AS heat_rank
     FROM daily_weather
+    WHERE city IN ('Nairobi', 'Mombasa')
 )
 SELECT city, heat_rank, date, temp_max_c
 FROM ranked
@@ -23,6 +24,7 @@ WITH ranked AS (
         temp_min_c,
         RANK() OVER (PARTITION BY city ORDER BY temp_min_c ASC) AS cold_rank
     FROM daily_weather
+    WHERE city IN ('Nairobi', 'Mombasa')
 )
 SELECT city, cold_rank, date, temp_min_c
 FROM ranked

@@ -9,6 +9,7 @@ WITH dry_days AS (
         date - CAST(ROW_NUMBER() OVER (PARTITION BY city ORDER BY date) AS INT) AS spell_id
     FROM daily_weather
     WHERE precipitation_mm < 1
+      AND city IN ('Nairobi', 'Mombasa')
 ),
 spells AS (
     SELECT

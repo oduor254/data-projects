@@ -44,13 +44,6 @@ const RAIN_BANDS = [
   { min: 200, label: '200+' },
 ]
 const rainBand = (mm: number) => RAIN_BANDS.findLastIndex((b) => mm >= b.min)
-const THEMES = [
-  { id: 'system', label: 'System', icon: '🖥️' },
-  { id: 'light', label: 'Light', icon: '☀️' },
-  { id: 'dark', label: 'Dark', icon: '🌑' },
-  { id: 'sky', label: 'Sky', icon: '⛅' },
-  { id: 'midnight', label: 'Midnight', icon: '🌌' },
-]
 const TREND_HALF = 15 // days each side, so the trend is a 30-day average
 
 function withTrend(daily: Day[]) {
@@ -126,7 +119,6 @@ export default function Dashboard() {
                 .map((name) => <option key={name}>{name}</option>)}
             </select>
           </label>
-          <ThemePicker />
         </div>
       </header>
 
@@ -252,36 +244,6 @@ export default function Dashboard() {
         </p>
       </footer>
     </main>
-  )
-}
-
-function ThemePicker() {
-  const [theme, setTheme] = useState('system')
-  useEffect(() => { setTheme(localStorage.getItem('theme') ?? 'system') }, [])
-
-  const index = Math.max(0, THEMES.findIndex((t) => t.id === theme))
-  const current = THEMES[index]
-
-  function next() {
-    const nextId = THEMES[(index + 1) % THEMES.length].id
-    setTheme(nextId)
-    if (nextId === 'system') {
-      delete document.documentElement.dataset.theme
-      localStorage.removeItem('theme')
-    } else {
-      document.documentElement.dataset.theme = nextId
-      localStorage.setItem('theme', nextId)
-    }
-  }
-
-  return (
-    <div className="picker">
-      <span aria-hidden="true">Theme</span>
-      <button type="button" className="theme-button" onClick={next}
-        aria-label={`Theme: ${current.label}. Click to change`} title="Click to change theme">
-        <span aria-hidden="true">{current.icon}</span> {current.label}
-      </button>
-    </div>
   )
 }
 

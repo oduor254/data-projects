@@ -7,6 +7,7 @@ WITH rolling AS (
         SUM(precipitation_mm) OVER w30 AS rain_30d_mm,
         COUNT(*)              OVER w30 AS days_in_window
     FROM daily_weather
+    WHERE city IN ('Nairobi', 'Mombasa')
     WINDOW w30 AS (
         PARTITION BY city
         ORDER BY date

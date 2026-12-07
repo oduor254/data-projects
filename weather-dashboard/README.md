@@ -1,6 +1,8 @@
 # World Weather Dashboard: Full-Stack
 
-**Live demo: https://data-projects-eight.vercel.app/**
+**Live demo: https://data-projects-eight.vercel.app/weather**
+
+This Next.js app is also the portfolio site: the [home page](https://data-projects-eight.vercel.app/) lists every project, and the [ETL](https://data-projects-eight.vercel.app/etl) and [SQL](https://data-projects-eight.vercel.app/sql) projects have pages here too.
 
 An interactive dashboard for 14 major cities that combines **live conditions** (refreshed every few minutes) with **daily history since 2020**. The history is loaded every morning by my [Python ETL pipeline](../weather-etl/) into a Neon cloud PostgreSQL database. This app adds a backend API and a frontend on top.
 
@@ -73,10 +75,14 @@ weather-dashboard/
 │   ├── api/cities/route.ts    GET /api/cities         (Postgres)
 │   ├── api/weather/route.ts   GET /api/weather?city=  (Postgres)
 │   ├── api/current/route.ts   GET /api/current        (live, Open-Meteo)
-│   ├── Dashboard.tsx          the page: views, tiles, charts, tables, theme button
+│   ├── page.tsx               /         project hub, one card per project
+│   ├── weather/page.tsx       /weather  the dashboard
+│   ├── etl/page.tsx           /etl      the pipeline, with live database stats
+│   ├── sql/page.tsx           /sql      runs ../sql-weather-analysis/*.sql at build time, shows code + results
+│   ├── Dashboard.tsx          the dashboard: views, tiles, charts, tables
+│   ├── ThemeButton.tsx        click to cycle through the five themes
 │   ├── globals.css            the five themes and the layout
-│   ├── layout.tsx             applies the saved theme before first paint
-│   ├── page.tsx
+│   ├── layout.tsx             top bar on every page; applies the saved theme before first paint
 │   └── icon.svg
 └── lib/
     ├── db.ts                  database connection and cache headers

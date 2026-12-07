@@ -102,7 +102,7 @@ Both cities peaked within a day of each other, which points to one large weather
 - The season labels follow the standard Kenyan calendar, which suits Nairobi better than the coast.
 - Results change slightly as the pipeline adds a new day each morning. The figures above are as of 7 Dec 2026.
 
-- This analysis covers **Nairobi and Mombasa**. The `daily_weather` table has since grown to 14 cities (see the [dashboard](https://data-projects-eight.vercel.app/)), so running the queries today also returns rows for the other 12. Add `WHERE city IN ('Nairobi', 'Mombasa')` to reproduce the tables above exactly.
+- This analysis covers **Nairobi and Mombasa**. The `daily_weather` table has since grown to 14 cities (see the [dashboard](https://data-projects-eight.vercel.app/weather)), so each query filters with `WHERE city IN ('Nairobi', 'Mombasa')`. The queries also run live on the [SQL page](https://data-projects-eight.vercel.app/sql).
 
 ## How to run
 

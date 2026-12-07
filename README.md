@@ -2,13 +2,13 @@
 
 Small, focused projects, one for each core data analytics skill. The first three are connected: a pipeline collects real data, SQL analyses it, and a full-stack dashboard puts it online.
 
-**Live dashboard: https://data-projects-eight.vercel.app/**
+**Live site: https://data-projects-eight.vercel.app/**: every project has its own page, with live data from the database.
 
 | Project | Skill | Summary |
 |---|---|---|
-| [Weather ETL Pipeline](weather-etl/) | Python, REST APIs, PostgreSQL, scheduling | Pulls daily weather for 14 major cities from a public API, cleans it, and loads it into local and cloud PostgreSQL every day. 35,000+ rows since 2020. |
-| [SQL Weather Analysis](sql-weather-analysis/) | SQL | Six questions answered on that data, from aggregates to window functions and a gaps-and-islands query. |
-| [World Weather Dashboard](weather-dashboard/) | Full-stack: Next.js, API design, Postgres, Vercel | Live conditions plus history for all 14 cities, with five themes. [Live demo](https://data-projects-eight.vercel.app/) |
+| [Weather ETL Pipeline](weather-etl/) | Python, REST APIs, PostgreSQL, scheduling | Pulls daily weather for 14 major cities from a public API, cleans it, and loads it into local and cloud PostgreSQL every day. 35,000+ rows since 2020. [Project page](https://data-projects-eight.vercel.app/etl) |
+| [SQL Weather Analysis](sql-weather-analysis/) | SQL | Six questions answered on that data, from aggregates to window functions and a gaps-and-islands query. [Queries and live results](https://data-projects-eight.vercel.app/sql) |
+| [World Weather Dashboard](weather-dashboard/) | Full-stack: Next.js, API design, Postgres, Vercel | Live conditions plus history for all 14 cities, with five themes. [Live demo](https://data-projects-eight.vercel.app/weather) |
 
 ## How it fits together
 

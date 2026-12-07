@@ -222,6 +222,55 @@ th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--grid
 th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-solid); }
 td.num, th.num { text-align: right; }
 
+/* ---------- site: top bar, project hub, ETL and SQL pages ---------- */
+.topbar {
+  max-width: 1120px; margin: 0 auto; padding: 12px 20px 0;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.topbar a { color: var(--text-secondary); text-decoration: none; font-size: 14px; }
+.topbar a:hover { color: var(--text-primary); text-decoration: underline; }
+.topbar a:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; border-radius: 4px; }
+.topbar .topbar-home { color: var(--text-primary); font-weight: 700; }
+.topbar-links { display: flex; gap: 16px; flex-wrap: wrap; margin-right: auto; }
+.topbar .theme-button { min-width: 0; min-height: 36px; padding: 6px 12px; font-size: 14px; }
+
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.project-card { display: flex; flex-direction: column; margin-bottom: 0; }
+.project-card p { color: var(--text-secondary); font-size: 14px; }
+.project-skill { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); margin: 0 0 6px; }
+.project-links { margin-top: auto !important; padding-top: 8px; display: flex; gap: 16px; align-items: center; }
+.project-links a { color: var(--series-1); }
+.project-card .button-link {
+  background: var(--series-1); color: var(--surface-solid); text-decoration: none; font-weight: 600;
+  padding: 8px 14px; border-radius: 8px;
+}
+.button-link:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-secondary); margin: 8px 0 16px; }
+.flow span { background: var(--surface-solid); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; color: var(--text-primary); font-size: 14px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.steps h3 { font-size: 15px; margin: 0 0 4px; }
+.steps p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+.plain-list { margin: 8px 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+.card a { color: var(--series-1); }
+
+.sql-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; font-size: 13px; }
+.sql-grid .table-scroll { max-height: 420px; margin-top: 0; }
+pre.code {
+  margin: 0; padding: 12px; overflow: auto; max-height: 420px;
+  background: var(--surface-solid); border: 1px solid var(--border); border-radius: 8px;
+  font-size: 12.5px; line-height: 1.5;
+}
+/* no ligatures: they would show SQL's >= as a single ≥ symbol */
+code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-variant-ligatures: none; }
+@media (max-width: 800px) {
+  .steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .topbar-links { order: 3; width: 100%; margin-right: 0; }
+  .topbar .theme-button { margin-left: auto; }
+}
+
 .footer { margin-top: 32px; color: var(--text-secondary); font-size: 13px; }
 .footer a { color: var(--series-1); }
 
