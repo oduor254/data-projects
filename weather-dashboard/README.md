@@ -23,8 +23,8 @@ flowchart LR
 | **Live conditions** | Temperature, feels-like, humidity, wind, rain and a weather icon for every city, shown in each city's local time. The page refreshes them every 10 minutes while open. |
 | **What to wear and take** | Clothing and packing suggestions from the live conditions: an umbrella or rain jacket, sunglasses and sunscreen, water, a windproof layer, plus warnings for storms and extreme heat or cold. Based on the *feels-like* temperature, weather code, wind and humidity. The rules live in [`lib/advice.ts`](lib/advice.ts) and have unit tests. |
 | **All cities view** | Choose *All cities* to see live cards for all 14 cities at once. Click a card to open that city. |
-| **City view** | Live tiles, then the daily high and low for the last 12 months, average rain per month (the rainy seasons; bars are shaded light to dark blue by fixed rain bands, so a shade means the same amount in every city), and where the city ranks among all 14. |
-| **Themes** | System, Light, Dark, Sky (frosted glass on a daytime sky) and Midnight (dark glass). The choice is remembered and applied before the page paints, so there's no flash of the wrong theme. |
+| **City view** | Live tiles, then the daily high and low for the last 12 months (faint daily lines with bold 30-day average trendlines on top, so the seasonal pattern shows through the day-to-day noise), average rain per month (the rainy seasons; bars are shaded light to dark blue by fixed rain bands, so a shade means the same amount in every city), and where the city ranks among all 14. |
+| **Themes** | One button cycles through System → Light → Dark → Sky (frosted glass on a daytime sky) → Midnight (dark glass): keep clicking until you land on the one you like. The choice is remembered and applied before the page paints, so there's no flash of the wrong theme. |
 | **Accessible charts** | Colour-blind-safe palette (validated for every theme), a hover tooltip on every chart, and a *Show data table* option under every chart, so no value depends on colour alone. |
 | **Responsive** | Works on phones: tiles and city cards reflow into two columns. |
 
@@ -73,7 +73,7 @@ weather-dashboard/
 │   ├── api/cities/route.ts    GET /api/cities         (Postgres)
 │   ├── api/weather/route.ts   GET /api/weather?city=  (Postgres)
 │   ├── api/current/route.ts   GET /api/current        (live, Open-Meteo)
-│   ├── Dashboard.tsx          the page: views, tiles, charts, tables, theme picker
+│   ├── Dashboard.tsx          the page: views, tiles, charts, tables, theme button
 │   ├── globals.css            the five themes and the layout
 │   ├── layout.tsx             applies the saved theme before first paint
 │   ├── page.tsx
@@ -83,7 +83,9 @@ weather-dashboard/
     ├── cities.ts              city names and coordinates
     ├── conditions.ts          WMO weather code -> label and icon
     ├── advice.ts              what to wear and take, from live conditions
-    └── advice.test.ts         unit tests for the advice rules
+    ├── advice.test.ts         unit tests for the advice rules
+    ├── trend.ts               centred moving average for the trendlines
+    └── trend.test.ts          unit tests for the moving average
 ```
 
 Data comes from the Open-Meteo weather model, not weather-station records.

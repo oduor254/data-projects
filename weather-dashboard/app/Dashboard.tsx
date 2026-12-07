@@ -7,6 +7,7 @@ import {
 } from 'recharts'
 import { describeWeather } from '@/lib/conditions'
 import { adviseFor } from '@/lib/advice'
+import { movingAverage } from '@/lib/trend'
 
 type CitySummary = {
   city: string
@@ -44,12 +45,19 @@ const RAIN_BANDS = [
 ]
 const rainBand = (mm: number) => RAIN_BANDS.findLastIndex((b) => mm >= b.min)
 const THEMES = [
-  { id: 'system', label: 'System' },
-  { id: 'light', label: 'Light' },
-  { id: 'dark', label: 'Dark' },
-  { id: 'sky', label: 'Sky' },
-  { id: 'midnight', label: 'Midnight' },
+  { id: 'system', label: 'System', icon: '🖥️' },
+  { id: 'light', label: 'Light', icon: '☀️' },
+  { id: 'dark', label: 'Dark', icon: '🌑' },
+  { id: 'sky', label: 'Sky', icon: '⛅' },
+  { id: 'midnight', label: 'Midnight', icon: '🌌' },
 ]
+const TREND_HALF = 15 // days each side, so the trend is a 30-day average
+
+function withTrend(daily: Day[]) {
+  const highs = movingAverage(daily.map((d) => d.high), TREND_HALF)
+  const lows = movingAverage(daily.map((d) => d.low), TREND_HALF)
+  return daily.map((d, i) => ({ ...d, highTrend: highs[i], lowTrend: lows[i] }))
+}
 
 async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url)
@@ -169,13 +177,14 @@ export default function Dashboard() {
           <section className="card">
             <h2>Daily temperature in {city}, last 12 months</h2>
             <div className="legend" aria-hidden="true">
-              <span><i className="key key-high" /> Daily high</span>
-              <span><i className="key key-low" /> Daily low</span>
+              <span><i className="key key-high" /> High, 30-day average</span>
+              <span><i className="key key-low" /> Low, 30-day average</span>
+              <span><i className="key key-daily" /> Daily values (faint)</span>
             </div>
             {data ? (
               <>
                 <ResponsiveContainer width="100%" height={300}>
-                  <LineChart data={data.daily} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+                  <LineChart data={withTrend(data.daily)} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
                     <CartesianGrid vertical={false} />
                     <XAxis
                       dataKey="date" tickLine={false} minTickGap={24}
@@ -185,10 +194,15 @@ export default function Dashboard() {
                     {/* fit the data: winter lows in London or Paris go below 0° */}
                     <YAxis unit="°" width={40} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
                     <Tooltip content={TempTooltip} />
-                    <Line className="series-high" dataKey="high" name="High" stroke="currentColor" strokeWidth={2}
-                      dot={false} activeDot={{ r: 5, className: 'dot-high' }} isAnimationActive={false} />
-                    <Line className="series-low" dataKey="low" name="Low" stroke="currentColor" strokeWidth={2}
-                      dot={false} activeDot={{ r: 5, className: 'dot-low' }} isAnimationActive={false} />
+                    {/* daily values thin and faint underneath, 30-day trend bold on top */}
+                    <Line className="series-high daily" dataKey="high" name="High" stroke="currentColor" strokeWidth={1}
+                      dot={false} activeDot={{ r: 4, className: 'dot-high' }} isAnimationActive={false} />
+                    <Line className="series-low daily" dataKey="low" name="Low" stroke="currentColor" strokeWidth={1}
+                      dot={false} activeDot={{ r: 4, className: 'dot-low' }} isAnimationActive={false} />
+                    <Line className="series-high" dataKey="highTrend" name="High trend" stroke="currentColor" strokeWidth={2.5}
+                      dot={false} activeDot={false} isAnimationActive={false} />
+                    <Line className="series-low" dataKey="lowTrend" name="Low trend" stroke="currentColor" strokeWidth={2.5}
+                      dot={false} activeDot={false} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
                 <TableView
@@ -245,24 +259,29 @@ function ThemePicker() {
   const [theme, setTheme] = useState('system')
   useEffect(() => { setTheme(localStorage.getItem('theme') ?? 'system') }, [])
 
-  function choose(next: string) {
-    setTheme(next)
-    if (next === 'system') {
+  const index = Math.max(0, THEMES.findIndex((t) => t.id === theme))
+  const current = THEMES[index]
+
+  function next() {
+    const nextId = THEMES[(index + 1) % THEMES.length].id
+    setTheme(nextId)
+    if (nextId === 'system') {
       delete document.documentElement.dataset.theme
       localStorage.removeItem('theme')
     } else {
-      document.documentElement.dataset.theme = next
-      localStorage.setItem('theme', next)
+      document.documentElement.dataset.theme = nextId
+      localStorage.setItem('theme', nextId)
     }
   }
 
   return (
-    <label className="picker">
-      Theme
-      <select value={theme} onChange={(e) => choose(e.target.value)}>
-        {THEMES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-      </select>
-    </label>
+    <div className="picker">
+      <span aria-hidden="true">Theme</span>
+      <button type="button" className="theme-button" onClick={next}
+        aria-label={`Theme: ${current.label}. Click to change`} title="Click to change theme">
+        <span aria-hidden="true">{current.icon}</span> {current.label}
+      </button>
+    </div>
   )
 }
 
@@ -377,11 +396,12 @@ function TableView({ headers, rows }: { headers: string[]; rows: (string | numbe
 /* eslint-disable @typescript-eslint/no-explicit-any -- Recharts passes untyped tooltip props */
 function TempTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null
-  const day = payload[0].payload as Day
+  const day = payload[0].payload as ReturnType<typeof withTrend>[number]
   return (
     <div className="tooltip">
       <p className="tooltip-title">{formatDate(String(label))}</p>
       <p>High {day.high}°C · Low {day.low}°C</p>
+      <p>30-day average: {day.highTrend}°C / {day.lowTrend}°C</p>
       <p>Rain {day.rain} mm</p>
     </div>
   )

@@ -116,6 +116,13 @@ h2 { font-size: 16px; margin: 0 0 4px; }
   padding: 8px 12px; min-width: 160px; min-height: 40px;
 }
 .picker select:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.theme-button {
+  font: inherit; font-size: 15px; color: var(--text-primary); text-align: left; cursor: pointer;
+  background: var(--surface-solid); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 12px; min-width: 140px; min-height: 40px;
+}
+.theme-button:hover { border-color: var(--axis); }
+.theme-button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
 .error { color: var(--critical); font-weight: 600; }
 
@@ -171,6 +178,7 @@ h2 { font-size: 16px; margin: 0 0 4px; }
 .key { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
 .key-high { background: var(--series-2); }
 .key-low { background: var(--series-1); }
+.key-daily { background: var(--text-secondary); opacity: 0.4; height: 1px; }
 
 .loading { min-height: 200px; display: grid; place-items: center; color: var(--text-secondary); grid-column: 1 / -1; }
 
@@ -181,6 +189,7 @@ h2 { font-size: 16px; margin: 0 0 4px; }
 /* lines are drawn in currentColor, so each line takes its series color */
 .series-high { color: var(--series-2); }
 .series-low { color: var(--series-1); }
+.daily .recharts-line-curve { stroke-opacity: 0.35; }
 .dot-high, .dot-low { stroke: var(--surface-solid); stroke-width: 2px; }
 .dot-high { fill: var(--series-2); }
 .dot-low { fill: var(--series-1); }
