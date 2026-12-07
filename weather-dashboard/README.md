@@ -23,7 +23,7 @@ flowchart LR
 | **Live conditions** | Temperature, feels-like, humidity, wind, rain and a weather icon for every city, shown in each city's local time. The page refreshes them every 10 minutes while open. |
 | **What to wear and take** | Clothing and packing suggestions from the live conditions: an umbrella or rain jacket, sunglasses and sunscreen, water, a windproof layer, plus warnings for storms and extreme heat or cold. Based on the *feels-like* temperature, weather code, wind and humidity. The rules live in [`lib/advice.ts`](lib/advice.ts) and have unit tests. |
 | **All cities view** | Choose *All cities* to see live cards for all 14 cities at once. Click a card to open that city. |
-| **City view** | Live tiles, then the daily high and low for the last 12 months, average rain per month (the rainy seasons), and where the city ranks among all 14. |
+| **City view** | Live tiles, then the daily high and low for the last 12 months, average rain per month (the rainy seasons; bars are shaded light to dark blue by fixed rain bands, so a shade means the same amount in every city), and where the city ranks among all 14. |
 | **Themes** | System, Light, Dark, Sky (frosted glass on a daytime sky) and Midnight (dark glass). The choice is remembered and applied before the page paints, so there's no flash of the wrong theme. |
 | **Accessible charts** | Colour-blind-safe palette (validated for every theme), a hover tooltip on every chart, and a *Show data table* option under every chart, so no value depends on colour alone. |
 | **Responsive** | Works on phones: tiles and city cards reflow into two columns. |

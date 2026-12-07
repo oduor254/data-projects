@@ -14,6 +14,8 @@
   --series-2: #f47230; /* orange: highs */
   --muted-bar: #c2c2c2;
   --critical: #dc3c3d;
+  /* rain bands, least -> most (one blue hue, validated per theme) */
+  --rain-0: #84b9f3; --rain-1: #338ced; --rain-2: #1b64be; --rain-3: #0e3d7e;
 }
 
 /* Dark: used for "System" when the OS is dark, and for the explicit Dark theme */
@@ -31,6 +33,7 @@
     --series-1: #338ced;
     --series-2: #e76624;
     --muted-bar: #474747;
+    --rain-0: #1757ac; --rain-1: #338ced; --rain-2: #6aabf1; --rain-3: #b6d5f8;
   }
 }
 :root[data-theme='dark'] {
@@ -46,6 +49,7 @@
   --series-1: #338ced;
   --series-2: #e76624;
   --muted-bar: #474747;
+  --rain-0: #1757ac; --rain-1: #338ced; --rain-2: #6aabf1; --rain-3: #b6d5f8;
 }
 
 /* Sky: frosted-glass cards on a daytime sky (light palette) */
@@ -61,6 +65,7 @@
   --axis: rgba(15, 34, 54, 0.3);
   --border: rgba(255, 255, 255, 0.75);
   --muted-bar: rgba(15, 34, 54, 0.22);
+  --rain-0: #519ced; --rain-1: #2370cd; --rain-2: #1757ac; --rain-3: #0e3d7e;
 }
 
 /* Midnight: dark glass on a night gradient (dark palette) */
@@ -79,6 +84,7 @@
   --series-1: #338ced;
   --series-2: #e76624;
   --muted-bar: rgba(255, 255, 255, 0.18);
+  --rain-0: #2370cd; --rain-1: #519ced; --rain-2: #9dc8f7; --rain-3: #cce3fd;
 }
 
 /* ---------- Layout ---------- */
@@ -180,7 +186,11 @@ h2 { font-size: 16px; margin: 0 0 4px; }
 .dot-low { fill: var(--series-1); }
 .recharts-tooltip-cursor { stroke: var(--axis); }
 .recharts-rectangle.recharts-tooltip-cursor { fill: var(--grid); stroke: none; opacity: 0.6; }
-.series-rain path.recharts-rectangle { fill: var(--series-1); }
+path.rain-0, .swatch.rain-0 { fill: var(--rain-0); background: var(--rain-0); }
+path.rain-1, .swatch.rain-1 { fill: var(--rain-1); background: var(--rain-1); }
+path.rain-2, .swatch.rain-2 { fill: var(--rain-2); background: var(--rain-2); }
+path.rain-3, .swatch.rain-3 { fill: var(--rain-3); background: var(--rain-3); }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 path.bar-selected { fill: var(--series-1); }
 path.bar-muted { fill: var(--muted-bar); }
 .bar-clickable path { cursor: pointer; }

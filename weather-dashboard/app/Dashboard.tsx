@@ -35,6 +35,14 @@ const ALL = 'All cities'
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const REPO_URL = 'https://github.com/oduor254/data-projects'
 const LIVE_REFRESH_MS = 10 * 60 * 1000
+// Fixed rain bands (mm per month), so a shade means the same amount in every city.
+const RAIN_BANDS = [
+  { min: 0, label: 'Under 50' },
+  { min: 50, label: '50–100' },
+  { min: 100, label: '100–200' },
+  { min: 200, label: '200+' },
+]
+const rainBand = (mm: number) => RAIN_BANDS.findLastIndex((b) => mm >= b.min)
 const THEMES = [
   { id: 'system', label: 'System' },
   { id: 'light', label: 'Light' },
@@ -195,16 +203,21 @@ export default function Dashboard() {
             <section className="card">
               <h2>Average rain per month in {city} (mm)</h2>
               <p className="note">Monthly totals averaged across complete months since 2020.</p>
+              <div className="legend" aria-hidden="true">
+                {RAIN_BANDS.map((b, i) => <span key={b.label}><i className={`swatch rain-${i}`} /> {b.label}</span>)}
+                <span>mm</span>
+              </div>
               {monthly ? (
                 <>
                   <ResponsiveContainer width="100%" height={280}>
                     <BarChart data={monthly} margin={{ top: 16, right: 8, bottom: 0, left: 0 }}>
                       <CartesianGrid vertical={false} />
                       <XAxis dataKey="name" tickLine={false} minTickGap={4} />
-                      <YAxis width={40} tickLine={false} axisLine={false} tickCount={4} />
+                      <YAxis width={40} tickLine={false} axisLine={false} tickCount={5} />
                       <Tooltip content={RainTooltip} />
-                      <Bar className="series-rain" dataKey="rain_mm" maxBarSize={24} radius={[4, 4, 0, 0]}
-                        isAnimationActive={false} />
+                      <Bar dataKey="rain_mm" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                        {monthly.map((m) => <Cell key={m.month} className={`rain-${rainBand(m.rain_mm)}`} />)}
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                   <TableView headers={['Month', 'Rain mm']} rows={monthly.map((m) => [m.name, m.rain_mm])} />
@@ -380,7 +393,7 @@ function RainTooltip({ active, payload }: any) {
   return (
     <div className="tooltip">
       <p className="tooltip-title">{MONTHS[m.month - 1]}</p>
-      <p>{m.rain_mm} mm on average</p>
+      <p>{m.rain_mm} mm on average ({RAIN_BANDS[rainBand(m.rain_mm)].label} mm band)</p>
     </div>
   )
 }
