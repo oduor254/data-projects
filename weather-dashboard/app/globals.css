@@ -276,8 +276,46 @@ code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-var
 .seg-revenue path, .swatch.swatch-revenue { fill: var(--series-2); background: var(--series-2); }
 .segment-axis .recharts-cartesian-axis-tick-value { fill: var(--text-primary); font-size: 13px; }
 .findings li { line-height: 1.5; }
+.rfm-intro p { margin: 0 0 10px; }
+.rfm-intro dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; }
+.rfm-intro dt { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.rfm-intro dt span {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 6px;
+  background: var(--series-1); color: var(--surface-solid); font-weight: 700;
+}
+.rfm-intro dd { margin: 4px 0 0; font-size: 14px; color: var(--text-secondary); }
+@media (max-width: 800px) { .rfm-intro dl { grid-template-columns: 1fr; } }
 .table-wide { max-height: none; }
 .table-wide td:last-child { min-width: 260px; color: var(--text-secondary); }
+
+/* ---------- customer analytics: tabs and retention heatmap ---------- */
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+.tab {
+  padding: 8px 14px; color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 600;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tab:hover { color: var(--text-primary); }
+.tab[aria-current='page'] { color: var(--text-primary); border-bottom-color: var(--series-1); }
+.tab:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; border-radius: 4px; }
+
+/* sequential blue ramp shared with the rain chart; ink picked per step for readable numbers in every theme */
+.heat-0 { background: var(--rain-0); color: var(--text-primary); }
+.heat-1 { background: var(--rain-1); color: var(--heat-ink-1, var(--text-primary)); }
+.heat-2 { background: var(--rain-2); color: var(--surface-solid); }
+.heat-3 { background: var(--rain-3); color: var(--surface-solid); }
+:root[data-theme='dark'], :root[data-theme='sky'], :root[data-theme='midnight'] { --heat-ink-1: var(--surface-solid); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --heat-ink-1: var(--surface-solid); } }
+.heatmap-scroll { max-height: none; }
+.heatmap { font-size: 12px; border-collapse: separate; border-spacing: 2px; }
+.heatmap th, .heatmap td { border: 0; padding: 4px 6px; white-space: nowrap; }
+.heatmap td[class*='heat-'] { text-align: center; font-weight: 600; border-radius: 3px; min-width: 26px; }
+.heatmap tbody th { font-weight: 600; color: var(--text-primary); position: static; background: none; }
+.heatmap .heat-partial { outline: 2px dashed var(--text-secondary); outline-offset: -2px; opacity: 0.75; }
+.axis-label { fill: var(--text-secondary); font-size: 12px; }
+.sql-details { margin-top: 8px; }
+.sql-details summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 6px 0; }
+.sql-details summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.sql-details pre { margin-top: 6px; }
 
 .footer { margin-top: 32px; color: var(--text-secondary); font-size: 13px; }
 .footer a { color: var(--series-1); }

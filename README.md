@@ -9,7 +9,7 @@ Small, focused projects, one for each core data analytics skill. The first three
 | [Weather ETL Pipeline](weather-etl/) | Python, REST APIs, PostgreSQL, scheduling | Pulls daily weather for 14 major cities from a public API, cleans it, and loads it into local and cloud PostgreSQL every day. 35,000+ rows since 2020. [Project page](https://data-projects-eight.vercel.app/etl) |
 | [SQL Weather Analysis](sql-weather-analysis/) | SQL | Six questions answered on that data, from aggregates to window functions and a gaps-and-islands query. [Queries and live results](https://data-projects-eight.vercel.app/sql) |
 | [World Weather Dashboard](weather-dashboard/) | Full-stack: Next.js, API design, Postgres, Vercel | Live conditions plus history for all 14 cities, with five themes. [Live demo](https://data-projects-eight.vercel.app/weather) |
-| [Customer Segmentation (RFM)](customer-segmentation/) | Python, pandas, customer analytics | Scores 5,800+ real customers of a UK online retailer on recency, frequency and spend, names 10 segments and recommends an action for each. 14% of customers bring in 52% of revenue. [Findings](https://data-projects-eight.vercel.app/customers) |
+| [Customer Segmentation (RFM) and Retention](customer-segmentation/) | Python, pandas, SQL, customer analytics | Segments 5,800+ real customers of a UK online retailer with RFM (14% of customers bring in 52% of revenue), then tracks monthly cohorts in SQL: new customers fell 54% while retention held steady. [Segmentation](https://data-projects-eight.vercel.app/customers) · [Retention](https://data-projects-eight.vercel.app/customers/retention) |
 
 ## How it fits together
 

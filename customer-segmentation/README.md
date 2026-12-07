@@ -1,6 +1,13 @@
-# Customer Segmentation (RFM)
+# Customer Segmentation (RFM) and Retention
 
-**Live findings: https://data-projects-eight.vercel.app/customers**
+**Live findings: [Segmentation](https://data-projects-eight.vercel.app/customers) · [Retention](https://data-projects-eight.vercel.app/customers/retention)**
+
+Customer analytics on one real retailer's data, in parts:
+
+1. **Segmentation (RFM)** in Python and pandas: who the best customers are, who is slipping away, and what to do about each group.
+2. **Retention (cohort analysis)** in PostgreSQL: do new customers come back, and is the business getting better or worse at winning and keeping them?
+
+# Part 1: Segmentation (RFM)
 
 Which customers drive the business, who is slipping away, and what should marketing do about each group? This project answers that with **RFM segmentation** in Python and pandas, on **real transactions** from a UK online gift retailer (Online Retail II, about 1 million rows, Dec 2009 to Dec 2011). Most of the retailer's customers are wholesalers.
 
@@ -78,9 +85,49 @@ python segments.py
 python report.py         # updates the website's summary file
 ```
 
+# Part 2: Retention (cohort analysis in SQL)
+
+A **cohort** is everyone whose first order fell in the same month. **Retention** is the share of a cohort that orders again 1, 2, 3… months later.
+
+**Conclusion: an acquisition problem, not a retention problem.** New customer numbers fell 54% (1,509 in Jan–Nov 2011 vs 3,288 a year earlier), but the customers who were won came back at least as often (23.6% ordered again the next month, vs 19.9%) and spent about the same (£913 vs £985 in their first 6 months). The fix is in marketing, not customer service.
+
+- **About 1 in 5 new customers keeps ordering**, and that share fades only slowly over the year.
+- **Christmas shapes the year.** Every cohort is most active in October–November (24–27%) and least in January–February (about 11%), as wholesale buyers restock. Customers won in December rarely return.
+- A new customer spends about **£450 in their first month** and **£1,507 in their first year** (2010 cohorts).
+
+### Two data traps, handled in SQL
+
+1. **The first month isn't new customers.** The data starts in December 2009, so everyone buying that month looks new, including long-standing customers. That cohort is 2–3 times larger and retains 38% vs about 20%. It is excluded from comparisons (*left-censoring*).
+2. **The last month is incomplete.** The data stops on 9 December 2011, so every cohort's last cell reads low. Those cells are excluded.
+
+Neither date is typed in: a `data_limits` view computes both from the data.
+
+### How it's built
+
+- [`load_orders.py`](load_orders.py) collapses the cleaned item lines into **43,877 orders** (one row per invoice) and bulk-loads them into Neon Postgres with `COPY`, as a full refresh in one transaction. Tested in [`test_load_orders.py`](test_load_orders.py).
+- [`schema.sql`](schema.sql) defines the `retail_orders` table and two views: `cohort_orders` (each order labelled with its cohort and month number) and `data_limits`.
+- [`sql/`](sql/) holds the four queries; [`run_sql.py`](run_sql.py) runs any of them:
+
+| # | Question | SQL techniques |
+|---|---|---|
+| 1 | [Retention triangle](sql/01_cohort_retention.sql) | CTEs, `DISTINCT`, joins |
+| 2 | [New customers vs same month last year](sql/02_new_customers.sql) | `LAG(…, 12)`, `CASE`, `LATERAL` |
+| 3 | [Average retention curve, 2010 vs 2011](sql/03_retention_curve.sql) | `generate_series`, `LEFT JOIN`, `FILTER` |
+| 4 | [Cumulative spend per new customer](sql/04_cohort_revenue.sql) | running total with `SUM() OVER` |
+
+The [retention page](https://data-projects-eight.vercel.app/customers/retention) runs these files against the database when the site is built and shows a heatmap of the triangle.
+
+```powershell
+# after the Part 1 steps load_data.py and clean.py, with DATABASE_URL in .env
+python test_load_orders.py
+python load_orders.py
+python run_sql.py sql/03_retention_curve.sql
+```
+
 ## Limits
 
 - **Data:** the data is public and anonymised, and it covers one retailer. The segment thresholds are the common defaults; a real business would tune them to its own buying cycle. For a wholesaler, "recent" might reasonably mean 60 days.
+- **Retention:** later months of the 2011 curves rest on only 1–3 cohorts and are noisy. Some 2010 "new" customers may be returning customers from before the data starts, which slightly overstates the 2010 figure.
 - **The two years are treated as one period.** A customer's frequency and spend cover the whole period, so long-standing customers score higher than equally good newer ones.
 
 ## Files
@@ -92,6 +139,10 @@ customer-segmentation/
 ├── rfm.py             recency, frequency, monetary and 1-5 scores
 ├── segments.py        segment map, recommended actions, segment summary
 ├── report.py          JSON summary for the website
+├── load_orders.py     one row per order into Postgres (retention)
+├── schema.sql         retail_orders table and the cohort views
+├── sql/               the four retention queries
+├── run_sql.py         run a query file and print the result
 ├── test_*.py          unit tests for each step
 └── requirements.txt
 ```

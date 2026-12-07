@@ -80,6 +80,7 @@ weather-dashboard/
 │   ├── etl/page.tsx           /etl      the pipeline, with live database stats
 │   ├── sql/page.tsx           /sql      runs ../sql-weather-analysis/*.sql at build time, shows code + results
 │   ├── customers/             /customers  RFM segments; reads rfm-summary.json written by ../customer-segmentation/report.py
+│   ├── customers/retention/   /customers/retention  runs ../customer-segmentation/sql/*.sql at build time, cohort heatmap
 │   ├── Dashboard.tsx          the dashboard: views, tiles, charts, tables
 │   ├── ThemeButton.tsx        click to cycle through the five themes
 │   ├── globals.css            the five themes and the layout

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import report from './rfm-summary.json'
 import SegmentChart from './SegmentChart'
+import CustomerTabs from './CustomerTabs'
 
 export const metadata: Metadata = {
   title: 'Customer Segmentation (RFM)',
@@ -34,6 +35,7 @@ export default function CustomersPage() {
 
   return (
     <main className="page">
+      <CustomerTabs active="/customers" />
       <header className="header">
         <div>
           <h1>Customer Segmentation (RFM)</h1>
@@ -43,6 +45,15 @@ export default function CustomersPage() {
           </p>
         </div>
       </header>
+
+      <section className="card rfm-intro" aria-label="What RFM means">
+        <p><strong>RFM</strong> scores every customer on three things that predict whether they’ll buy again:</p>
+        <dl>
+          <div><dt><span aria-hidden="true">R</span> Recency</dt><dd>How recently did they last order? Recent buyers are the most likely to buy again.</dd></div>
+          <div><dt><span aria-hidden="true">F</span> Frequency</dt><dd>How many separate orders have they placed? Frequent buyers are loyal.</dd></div>
+          <div><dt><span aria-hidden="true">M</span> Monetary</dt><dd>How much have they spent, after returns? High spenders are worth the most.</dd></div>
+        </dl>
+      </section>
 
       <section className="tiles" aria-label="Headline numbers">
         <Tile label="Customers analysed" value={count(report.customers)} note={`${millions(report.revenue)} net revenue`} />

@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Metadata } from 'next'
 import { db } from '@/lib/db'
+import { ymd } from '@/lib/sqlFiles'
 
 export const metadata: Metadata = {
   title: 'SQL Weather Analysis',
@@ -44,7 +45,7 @@ async function loadQueries(): Promise<Query[]> {
   return queries
 }
 
-const show = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : v === null ? '–' : String(v))
+const show = (v: unknown) => (v === null ? '–' : ymd(v))
 const isNumber = (v: unknown) => typeof v === 'number' || (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v))
 
 export default async function SqlPage() {

@@ -3,3 +3,6 @@ __pycache__/
 .ipynb_checkpoints/
 # the raw data is 45 MB+; load_data.py downloads it
 data/
+.env
+.env.*
+!.env.example
