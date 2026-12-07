@@ -2,6 +2,7 @@
 Run: python backfill.py 2020-01-01 2026-12-02
 """
 import sys
+import time
 
 import requests
 
@@ -15,11 +16,16 @@ def extract_history(lat, lon, start_date, end_date):
         "latitude": lat,
         "longitude": lon,
         "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum",
-        "timezone": "Africa/Nairobi",
+        "timezone": "auto",  # each city's own local days
         "start_date": start_date,
         "end_date": end_date,
     }
-    response = requests.get(ARCHIVE_URL, params=params, timeout=120)
+    for attempt in range(3):
+        response = requests.get(ARCHIVE_URL, params=params, timeout=120)
+        if response.status_code != 429:
+            break
+        print("Rate limited by the API, waiting 60 seconds...")
+        time.sleep(60)  # the free tier limits calls per minute
     response.raise_for_status()
     return response.json()
 

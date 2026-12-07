@@ -8,8 +8,25 @@ from dotenv import load_dotenv
 API_URL = "https://api.open-meteo.com/v1/forecast"
 
 CITIES = {
+    # Africa
     "Nairobi": (-1.2864, 36.8172),
     "Mombasa": (-4.0435, 39.6682),
+    "Lagos": (6.5244, 3.3792),
+    "Cairo": (30.0444, 31.2357),
+    "Johannesburg": (-26.2041, 28.0473),
+    # Europe
+    "London": (51.5072, -0.1276),
+    "Paris": (48.8566, 2.3522),
+    # Americas
+    "New York": (40.7128, -74.0060),
+    "São Paulo": (-23.5505, -46.6333),
+    # Asia
+    "Tokyo": (35.6762, 139.6503),
+    "Mumbai": (19.0760, 72.8777),
+    "Singapore": (1.3521, 103.8198),
+    "Dubai": (25.2048, 55.2708),
+    # Oceania
+    "Sydney": (-33.8688, 151.2093),
 }
 
 
@@ -19,7 +36,7 @@ def extract(lat, lon):
         "latitude": lat,
         "longitude": lon,
         "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum",
-        "timezone": "Africa/Nairobi",
+        "timezone": "auto",  # each city's own local days
         "past_days": 7,
         "forecast_days": 0,  # completed days only, no forecasts
     }

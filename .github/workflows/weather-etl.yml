@@ -1,0 +1,31 @@
+name: Weather ETL
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # every day at 05:00 UTC = 08:00 in Nairobi
+  workflow_dispatch:       # adds a "Run workflow" button for manual runs
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: weather-etl
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: weather-etl/requirements.txt
+
+      - run: pip install -r requirements.txt
+
+      - name: Test the transform step
+        run: python test_pipeline.py
+
+      - name: Extract, transform and load into Neon
+        run: python pipeline.py
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
