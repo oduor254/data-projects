@@ -271,6 +271,14 @@ code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-var
   .topbar .theme-button { margin-left: auto; }
 }
 
+/* ---------- customers page ---------- */
+.seg-customers path, .swatch.swatch-customers { fill: var(--series-1); background: var(--series-1); }
+.seg-revenue path, .swatch.swatch-revenue { fill: var(--series-2); background: var(--series-2); }
+.segment-axis .recharts-cartesian-axis-tick-value { fill: var(--text-primary); font-size: 13px; }
+.findings li { line-height: 1.5; }
+.table-wide { max-height: none; }
+.table-wide td:last-child { min-width: 260px; color: var(--text-secondary); }
+
 .footer { margin-top: 32px; color: var(--text-secondary); font-size: 13px; }
 .footer a { color: var(--series-1); }
 

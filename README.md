@@ -1,6 +1,6 @@
 # Data Analytics Projects
 
-Small, focused projects, one for each core data analytics skill. The first three are connected: a pipeline collects real data, SQL analyses it, and a full-stack dashboard puts it online.
+Small, focused projects, one for each core data analytics skill. The first three are connected: a pipeline collects real data, SQL analyses it, and a full-stack dashboard puts it online. The customer segmentation project applies Python and pandas to a business question on real retail transactions.
 
 **Live site: https://data-projects-eight.vercel.app/**: every project has its own page, with live data from the database.
 
@@ -9,6 +9,7 @@ Small, focused projects, one for each core data analytics skill. The first three
 | [Weather ETL Pipeline](weather-etl/) | Python, REST APIs, PostgreSQL, scheduling | Pulls daily weather for 14 major cities from a public API, cleans it, and loads it into local and cloud PostgreSQL every day. 35,000+ rows since 2020. [Project page](https://data-projects-eight.vercel.app/etl) |
 | [SQL Weather Analysis](sql-weather-analysis/) | SQL | Six questions answered on that data, from aggregates to window functions and a gaps-and-islands query. [Queries and live results](https://data-projects-eight.vercel.app/sql) |
 | [World Weather Dashboard](weather-dashboard/) | Full-stack: Next.js, API design, Postgres, Vercel | Live conditions plus history for all 14 cities, with five themes. [Live demo](https://data-projects-eight.vercel.app/weather) |
+| [Customer Segmentation (RFM)](customer-segmentation/) | Python, pandas, customer analytics | Scores 5,800+ real customers of a UK online retailer on recency, frequency and spend, names 10 segments and recommends an action for each. 14% of customers bring in 52% of revenue. [Findings](https://data-projects-eight.vercel.app/customers) |
 
 ## How it fits together
 
@@ -28,7 +29,7 @@ flowchart LR
 |---|---|
 | Data collection | Python, `requests`, REST APIs, JSON |
 | Storage | PostgreSQL 18 (local), Neon (cloud Postgres) |
-| Analysis | SQL: CTEs, window functions (`RANK`, `LAG`, rolling sums), gaps and islands |
+| Analysis | SQL: CTEs, window functions (`RANK`, `LAG`, rolling sums), gaps and islands; Python: pandas, RFM segmentation |
 | Automation | GitHub Actions workflow, Windows Task Scheduler |
 | Backend | Next.js API routes, parameterised SQL, CDN caching |
 | Frontend | React, TypeScript, Recharts, CSS themes |
@@ -48,5 +49,6 @@ data-projects/
 ├── .github/workflows/      daily ETL schedule (GitHub Actions)
 ├── weather-etl/            Python pipeline: extract, transform, load
 ├── sql-weather-analysis/   six analysis queries and their findings
-└── weather-dashboard/      Next.js API and dashboard
+├── weather-dashboard/      Next.js site: project hub, dashboard and a page per project
+└── customer-segmentation/  RFM customer segmentation in Python and pandas
 ```

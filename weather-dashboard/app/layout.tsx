@@ -5,7 +5,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: { default: 'Data Projects', template: '%s | Data Projects' },
-  description: 'Data analytics portfolio: a Python ETL pipeline, SQL analysis and a full-stack weather dashboard, all on real data.',
+  description: 'Data analytics portfolio: a Python ETL pipeline, SQL analysis, a full-stack weather dashboard and customer segmentation, all on real data.',
 }
 
 // Apply the saved theme before the first paint, so the page never flashes the wrong colors.
@@ -24,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/etl">ETL pipeline</Link>
             <Link href="/sql">SQL analysis</Link>
             <Link href="/weather">Dashboard</Link>
+            <Link href="/customers">Customer segments</Link>
           </div>
           <ThemeButton />
         </nav>

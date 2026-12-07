@@ -19,6 +19,11 @@ const PROJECTS = [
     text: 'Live conditions, what to wear, and a year of history for 14 cities. Next.js API on top of the pipeline’s database, with charts, trendlines and five themes.',
     code: `${REPO_URL}/tree/main/weather-dashboard`,
   },
+  {
+    href: '/customers', icon: '🧑‍🤝‍🧑', title: 'Customer Segmentation (RFM)', skill: 'Python · pandas · Customer analytics',
+    text: 'Scores 5,800+ real customers of a UK online retailer on recency, frequency and spend, groups them into segments, and recommends an action for each. 14% of customers bring in 52% of revenue.',
+    code: `${REPO_URL}/tree/main/customer-segmentation`,
+  },
 ]
 
 export default function Home() {
@@ -28,8 +33,9 @@ export default function Home() {
         <div>
           <h1>Data Projects</h1>
           <p className="subtitle">
-            One small project for each core data analytics skill, all on real data. They connect: the pipeline
-            collects the data, SQL analyses it, and the dashboard puts it online.
+            One small project for each core data analytics skill, all on real data. The weather projects connect:
+            the pipeline collects the data, SQL analyses it, and the dashboard puts it online. The customer project
+            applies the same skills to a business question.
           </p>
         </div>
       </header>
@@ -50,7 +56,7 @@ export default function Home() {
 
       <footer className="footer">
         <p>
-          Data: <a href="https://open-meteo.com/">Open-Meteo</a>. Stack: Python, PostgreSQL (Neon), Next.js on Vercel.{' '}
+          Data: <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> (UCI). Stack: Python, PostgreSQL (Neon), Next.js on Vercel.{' '}
           <a href={REPO_URL}>All source code on GitHub</a>
         </p>
       </footer>
