@@ -32,6 +32,8 @@ export default function CustomersPage() {
   const atRisk = seg('At risk'), hibernating = seg('Hibernating'), fresh = seg('New')
   const raw = report.cleaning[0].left, kept = report.cleaning.at(-1)!.left
   const noCustomer = report.cleaning.find((c) => c.rule.startsWith('No customer ID'))!
+  const second = report.journey[1], tenth = report.journey.at(-1)!
+  const ordinal = ['1st', '2nd', '3rd', '5th', '10th']
 
   return (
     <main className="page">
@@ -69,7 +71,9 @@ export default function CustomersPage() {
           <li><strong>Start the win-back with {count(cantLose.customers)} customers.</strong> “Can’t lose them” used to order {cantLose.median_orders} times each and spent {millions(cantLose.revenue)} in total, but their typical last order was {cantLose.median_recency_days} days ago. Few enough to call personally.</li>
           <li><strong>A bigger leak sits in “At risk”.</strong> {count(atRisk.customers)} former regulars worth {millions(atRisk.revenue)} haven’t ordered in about a year. A fit for an automated win-back campaign.</li>
           <li><strong>{hibernating.pct_customers}% of customers are hibernating:</strong> one order, over a year ago, {pounds(hibernating.median_spend)} typical spend. Keep marketing spend on them minimal.</li>
-          <li><strong>Few new customers.</strong> Only {count(fresh.customers)} placed a first order in the last ~3 weeks. Worth checking whether acquisition is slowing, which a cohort analysis would answer.</li>
+          <li><strong>The second order is where most customers are lost.</strong> {(100 - second.pct_of_all).toFixed(1)}% never order again after their first. Those who do take a median {second.median_days_from_previous} days to return, and order more often as they go (every {tenth.median_days_from_previous} days by their 10th order). A follow-up within the first ~2 months is the cheapest win.</li>
+          <li><strong>Ten customers bring in {report.top10_revenue_pct}% of revenue.</strong> Losing even one of the top two (about {report.top10[0].pct_revenue}% each) would show in the accounts: they deserve a named account manager.</li>
+          <li><strong>Few new customers.</strong> Only {count(fresh.customers)} placed a first order in the last ~3 weeks. The <a href="/customers/retention">retention analysis</a> shows why: new customer numbers fell all year, while retention held steady.</li>
         </ol>
       </section>
 
@@ -105,6 +109,52 @@ export default function CustomersPage() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="card">
+        <h2>Top 10 customers by net spend</h2>
+        <p className="note">Together {report.top10_revenue_pct}% of all revenue. Customer IDs are the dataset’s anonymised numbers.</p>
+        <div className="table-scroll table-wide">
+          <table>
+            <thead>
+              <tr>
+                <th className="num">#</th><th>Customer</th><th>Country</th><th>Segment</th><th className="num">Orders</th>
+                <th className="num">Net spend</th><th className="num">% of revenue</th><th>Customer since</th><th className="num">Last order (days ago)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.top10.map((c, i) => (
+                <tr key={c.customer_id}>
+                  <td className="num">{i + 1}</td><td>{c.customer_id}</td><td>{c.country}</td><td>{c.segment}</td>
+                  <td className="num">{c.orders}</td><td className="num">{pounds(c.spend)}</td><td className="num">{c.pct_revenue.toFixed(1)}%</td>
+                  <td>{formatDate(c.first_order)}</td><td className="num">{c.days_since_last_order}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>Customer journey: from first order to regular</h2>
+        <p className="note">
+          How many customers go on to place a 2nd, 3rd, 5th and 10th order, and the median wait before each one. Customers
+          already buying when the data starts count from their first order in the data.
+        </p>
+        <ol className="journey">
+          {report.journey.map((step, i) => (
+            <li key={step.order}>
+              {step.median_days_from_previous !== null && (
+                <p className="journey-gap">↓ median {step.median_days_from_previous} days later</p>
+              )}
+              <div className="journey-row">
+                <span className="journey-label">{ordinal[i]} order</span>
+                <span className="journey-track"><span className="journey-bar" style={{ width: `${step.pct_of_all}%` }} /></span>
+                <span className="journey-value">{count(step.customers)} <span className="note">({step.pct_of_all}%)</span></span>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <div className="two-col">

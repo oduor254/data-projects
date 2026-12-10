@@ -101,6 +101,141 @@
       ]
     }
   },
+  "top10": [
+    {
+      "customer_id": 18102,
+      "country": "United Kingdom",
+      "segment": "Champions",
+      "orders": 145,
+      "spend": 578409,
+      "pct_revenue": 3.5,
+      "first_order": "2009-12-01",
+      "days_since_last_order": 1
+    },
+    {
+      "customer_id": 14646,
+      "country": "Netherlands",
+      "segment": "Champions",
+      "orders": 145,
+      "spend": 523203,
+      "pct_revenue": 3.2,
+      "first_order": "2009-12-02",
+      "days_since_last_order": 2
+    },
+    {
+      "customer_id": 14156,
+      "country": "EIRE",
+      "segment": "Champions",
+      "orders": 144,
+      "spend": 297775,
+      "pct_revenue": 1.8,
+      "first_order": "2009-12-01",
+      "days_since_last_order": 10
+    },
+    {
+      "customer_id": 14911,
+      "country": "EIRE",
+      "segment": "Champions",
+      "orders": 373,
+      "spend": 258522,
+      "pct_revenue": 1.6,
+      "first_order": "2009-12-01",
+      "days_since_last_order": 2
+    },
+    {
+      "customer_id": 17450,
+      "country": "United Kingdom",
+      "segment": "Champions",
+      "orders": 51,
+      "spend": 233644,
+      "pct_revenue": 1.4,
+      "first_order": "2010-09-27",
+      "days_since_last_order": 9
+    },
+    {
+      "customer_id": 13694,
+      "country": "United Kingdom",
+      "segment": "Champions",
+      "orders": 143,
+      "spend": 190392,
+      "pct_revenue": 1.2,
+      "first_order": "2009-12-04",
+      "days_since_last_order": 4
+    },
+    {
+      "customer_id": 17511,
+      "country": "United Kingdom",
+      "segment": "Champions",
+      "orders": 60,
+      "spend": 168504,
+      "pct_revenue": 1.0,
+      "first_order": "2009-12-02",
+      "days_since_last_order": 3
+    },
+    {
+      "customer_id": 12415,
+      "country": "Australia",
+      "segment": "Loyal",
+      "orders": 24,
+      "spend": 143107,
+      "pct_revenue": 0.9,
+      "first_order": "2010-06-30",
+      "days_since_last_order": 25
+    },
+    {
+      "customer_id": 16684,
+      "country": "United Kingdom",
+      "segment": "Champions",
+      "orders": 55,
+      "spend": 141530,
+      "pct_revenue": 0.9,
+      "first_order": "2009-12-07",
+      "days_since_last_order": 5
+    },
+    {
+      "customer_id": 15061,
+      "country": "United Kingdom",
+      "segment": "Champions",
+      "orders": 127,
+      "spend": 124982,
+      "pct_revenue": 0.8,
+      "first_order": "2009-12-01",
+      "days_since_last_order": 4
+    }
+  ],
+  "top10_revenue_pct": 16.3,
+  "journey": [
+    {
+      "order": 1,
+      "customers": 5832,
+      "pct_of_all": 100.0,
+      "median_days_from_previous": null
+    },
+    {
+      "order": 2,
+      "customers": 4233,
+      "pct_of_all": 72.6,
+      "median_days_from_previous": 56.0
+    },
+    {
+      "order": 3,
+      "customers": 3289,
+      "pct_of_all": 56.4,
+      "median_days_from_previous": 48.0
+    },
+    {
+      "order": 5,
+      "customers": 2141,
+      "pct_of_all": 36.7,
+      "median_days_from_previous": 41.0
+    },
+    {
+      "order": 10,
+      "customers": 961,
+      "pct_of_all": 16.5,
+      "median_days_from_previous": 28.0
+    }
+  ],
   "segments": [
     {
       "name": "Champions",

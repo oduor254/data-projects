@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="topbar-links">
             <Link href="/etl">ETL pipeline</Link>
             <Link href="/sql">SQL analysis</Link>
-            <Link href="/weather">Dashboard</Link>
+            <Link href="/weather">Weather dashboard</Link>
             <Link href="/customers">Customer segments</Link>
           </div>
           <ThemeButton />
