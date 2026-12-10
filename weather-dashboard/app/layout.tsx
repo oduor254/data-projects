@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import StickyOffset from './StickyOffset'
 import ThemeButton from './ThemeButton'
 import './globals.css'
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
           <ThemeButton />
         </nav>
+        <StickyOffset />
         {children}
       </body>
     </html>
