@@ -1,11 +1,12 @@
-# Customer Segmentation (RFM) and Retention
+# Customer Segmentation (RFM), Retention and Churn
 
-**Live findings: [Segmentation](https://data-projects-eight.vercel.app/customers) · [Retention](https://data-projects-eight.vercel.app/customers/retention)**
+**Live findings: [Segmentation](https://data-projects-eight.vercel.app/customers) · [Retention](https://data-projects-eight.vercel.app/customers/retention) · [Churn](https://data-projects-eight.vercel.app/customers/churn)**
 
 Customer analytics on one real retailer's data, in parts:
 
 1. **Segmentation (RFM)** in Python and pandas: who the best customers are, who is slipping away, and what to do about each group.
 2. **Retention (cohort analysis)** in PostgreSQL: do new customers come back, and is the business getting better or worse at winning and keeping them?
+3. **Churn prediction** with scikit-learn: which customers are likely to stop buying, why, and a recovery plan to keep as many as possible.
 
 # Part 1: Segmentation (RFM)
 
@@ -124,6 +125,45 @@ python load_orders.py
 python run_sql.py sql/03_retention_curve.sql
 ```
 
+# Part 3: Churn prediction and recovery plan
+
+**Churned** = no order for 6 months (about 3x the typical 56-day gap between orders). A logistic regression learned from every customer active in the year before **2011-06-10** and whether they then went quiet for 6 months (42.6% did), then scored all **4,261 customers active as of 2011-12-10**.
+
+**Results**
+
+- **The model beats common sense:** AUC **0.794** on 1,081 customers it never saw, vs 0.735 for a "no order in 90 days" rule; 5-fold cross-validated AUC 0.781 (0.767–0.79). 77% of the customers it ranks riskiest really churned. Average predicted risk 43% vs 43% actual, so its probabilities can be read at face value.
+- **Engaged customers stay:** more orders, more spend and a wider product range lower churn odds the most; days since the last order raises them the most.
+- **About 1,417 customers are expected to churn in the next 6 months, with £689K of £5.1M normal 6-month revenue at risk.**
+- **The money at risk is not where the risk is:** high-risk customers are mostly small, often one-order buyers, while over half the revenue at risk sits with low-risk big spenders. So the call list is ranked by **expected loss** (risk × normal spend).
+
+**Recovery plan.** Success rates are planning assumptions, to be replaced by results measured against a control group.
+
+| Action | Who | Customers | Revenue at risk | What to do | Assumed success |
+|---|---|---:|---:|---|---:|
+| Account manager call | The 100 customers with the most revenue at risk (risk × normal spend) | 100 | £91K | Account manager phones within 2 weeks: ask how things are going and whether anything changed, fix any problem, offer a volume discount on their usual products. Follow up after 30 days. | 20% |
+| Proactive check-in | Medium or high risk, high value (top 25% by normal spend) | 9 | £4K | Account manager email timed to their usual reorder gap, with early access to the new season’s range. | 15% |
+| Second-order offer | High risk, only one order so far | 395 | £54K | Welcome-back email with a time-limited discount on a second order and recommendations based on their first. | 10% |
+| Automated win-back | High risk, lower value | 241 | £27K | Three-email ‘we miss you’ series over 3 weeks: bestsellers, then a 10% voucher, then a last reminder. | 10% |
+| Reorder nudges | Medium risk, lower value | 1,172 | £191K | Reminder emails timed to their usual gap between orders, featuring products they bought before. | 8% |
+| Keep warm | Low risk | 2,344 | £322K | No special spend: regular newsletter; loyalty perks for high-value customers. | – |
+
+If the assumptions hold, the campaigns keep about **97 customers and £42K**. Rescue alone isn't enough, so the plan adds **prevention**: a second-order programme for every new customer (27% never order twice), reorder reminders at each customer's usual gap, cross-selling to widen the basket, re-scoring monthly, and fixing acquisition.
+
+**How it's built**
+
+- [`churn_features.py`](churn_features.py): features and labels as of a cut-off date, using only earlier data (no leakage); tested in [`test_churn_features.py`](test_churn_features.py).
+- [`churn_model.py`](churn_model.py): log-scaled, standardised logistic regression; test split, 5-fold cross-validation, comparison with the rule.
+- [`churn_plan.py`](churn_plan.py): scores today's customers, values them by their normal spending rate over their whole history, assigns each a recovery action, and writes the website summary; rules tested in [`test_churn_plan.py`](test_churn_plan.py).
+
+```powershell
+python test_churn_features.py; python test_churn_plan.py
+python churn_features.py
+python churn_model.py
+python churn_plan.py
+```
+
+**Limits:** the model learned from a June–December window and is applied to December–June, the quietest season, so risk may read high for customers who simply pause after Christmas. Savings ignore discount costs.
+
 ## Limits
 
 - **Data:** the data is public and anonymised, and it covers one retailer. The segment thresholds are the common defaults; a real business would tune them to its own buying cycle. For a wholesaler, "recent" might reasonably mean 60 days.
@@ -143,6 +183,10 @@ customer-segmentation/
 ├── schema.sql         retail_orders table and the cohort views
 ├── sql/               the four retention queries
 ├── run_sql.py         run a query file and print the result
+├── journey.py         order-by-order customer journey (segmentation page)
+├── churn_features.py  churn features and labels as of a cut-off
+├── churn_model.py     train and evaluate the churn model
+├── churn_plan.py      score customers, recovery plan, website summary
 ├── test_*.py          unit tests for each step
 └── requirements.txt
 ```

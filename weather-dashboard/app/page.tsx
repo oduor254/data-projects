@@ -20,8 +20,8 @@ const PROJECTS = [
     code: `${REPO_URL}/tree/main/weather-dashboard`,
   },
   {
-    href: '/customers', icon: '🧑‍🤝‍🧑', title: 'Customer Segmentation & Retention', skill: 'Python · pandas · SQL · Customer analytics',
-    text: 'RFM segmentation of 5,800+ real customers of a UK online retailer (14% of customers bring in 52% of revenue), plus a SQL cohort analysis: new customers fell 54% while retention held steady.',
+    href: '/customers', icon: '🧑‍🤝‍🧑', title: 'Customer Analytics: Segments, Retention, Churn', skill: 'Python · pandas · SQL · scikit-learn',
+    text: 'RFM segmentation of 5,800+ real customers of a UK online retailer (14% bring in 52% of revenue), a SQL cohort analysis (new customers fell 54% while retention held), and a churn model with a recovery plan.',
     code: `${REPO_URL}/tree/main/customer-segmentation`,
   },
 ]

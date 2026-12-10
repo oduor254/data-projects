@@ -3,3 +3,4 @@ openpyxl
 pyarrow
 psycopg[binary]
 python-dotenv
+scikit-learn

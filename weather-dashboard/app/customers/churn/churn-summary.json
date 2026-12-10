@@ -1,0 +1,334 @@
+{
+  "today": "2011-12-10",
+  "cutoff": "2011-06-10",
+  "metrics": {
+    "customers": 4323,
+    "churn_rate": 0.426,
+    "test_customers": 1081,
+    "model": {
+      "auc": 0.794,
+      "precision": 0.672,
+      "recall": 0.696,
+      "top20_churn_rate": 0.77
+    },
+    "rule": {
+      "auc": 0.735,
+      "precision": 0.593,
+      "recall": 0.744,
+      "top20_churn_rate": 0.696
+    },
+    "rule_days": 90,
+    "cv_auc": [
+      0.781,
+      0.767,
+      0.79
+    ],
+    "calibration": [
+      0.433,
+      0.426
+    ],
+    "drivers": [
+      {
+        "feature": "Orders placed",
+        "odds_ratio": 0.63
+      },
+      {
+        "feature": "Net spend",
+        "odds_ratio": 0.66
+      },
+      {
+        "feature": "Orders in the last 90 days",
+        "odds_ratio": 0.71
+      },
+      {
+        "feature": "Different products bought",
+        "odds_ratio": 0.81
+      },
+      {
+        "feature": "Average gap between orders",
+        "odds_ratio": 0.96
+      },
+      {
+        "feature": "Based in the UK",
+        "odds_ratio": 0.99
+      },
+      {
+        "feature": "% of spend returned",
+        "odds_ratio": 1.02
+      },
+      {
+        "feature": "Average order value",
+        "odds_ratio": 1.05
+      },
+      {
+        "feature": "Days as a customer",
+        "odds_ratio": 1.14
+      },
+      {
+        "feature": "Days since last order",
+        "odds_ratio": 1.36
+      }
+    ]
+  },
+  "active_customers": 4261,
+  "high_risk_customers": 649,
+  "expected_churners": 1417,
+  "expected_6m_revenue": 5102197,
+  "revenue_at_risk": 688911,
+  "risk_bands": [
+    {
+      "band": "Low (under 35%)",
+      "customers": 2400,
+      "revenue_at_risk": 361152
+    },
+    {
+      "band": "Medium (35–60%)",
+      "customers": 1212,
+      "revenue_at_risk": 238615
+    },
+    {
+      "band": "High (60%+)",
+      "customers": 649,
+      "revenue_at_risk": 89144
+    }
+  ],
+  "call_list_size": 100,
+  "plan": [
+    {
+      "name": "Account manager call",
+      "who": "The 100 customers with the most revenue at risk (risk × normal spend)",
+      "action": "Account manager phones within 2 weeks: ask how things are going and whether anything changed, fix any problem, offer a volume discount on their usual products. Follow up after 30 days.",
+      "channel": "Phone, then email",
+      "timing": "Within 2 weeks",
+      "success": 0.2,
+      "customers": 100,
+      "avg_risk_pct": 34.7,
+      "revenue_at_risk": 90787,
+      "revenue_saved": 18157,
+      "expected_churners": 35,
+      "churners_prevented": 7
+    },
+    {
+      "name": "Proactive check-in",
+      "who": "Medium or high risk, high value (top 25% by normal spend)",
+      "action": "Account manager email timed to their usual reorder gap, with early access to the new season’s range.",
+      "channel": "Personal email",
+      "timing": "Within 2 weeks",
+      "success": 0.15,
+      "customers": 9,
+      "avg_risk_pct": 37.5,
+      "revenue_at_risk": 4151,
+      "revenue_saved": 623,
+      "expected_churners": 3,
+      "churners_prevented": 1
+    },
+    {
+      "name": "Second-order offer",
+      "who": "High risk, only one order so far",
+      "action": "Welcome-back email with a time-limited discount on a second order and recommendations based on their first.",
+      "channel": "Automated email",
+      "timing": "Within 2 weeks",
+      "success": 0.1,
+      "customers": 395,
+      "avg_risk_pct": 74.6,
+      "revenue_at_risk": 53606,
+      "revenue_saved": 5361,
+      "expected_churners": 295,
+      "churners_prevented": 29
+    },
+    {
+      "name": "Automated win-back",
+      "who": "High risk, lower value",
+      "action": "Three-email ‘we miss you’ series over 3 weeks: bestsellers, then a 10% voucher, then a last reminder.",
+      "channel": "Automated email",
+      "timing": "Starts this month",
+      "success": 0.1,
+      "customers": 241,
+      "avg_risk_pct": 66.8,
+      "revenue_at_risk": 27484,
+      "revenue_saved": 2748,
+      "expected_churners": 161,
+      "churners_prevented": 16
+    },
+    {
+      "name": "Reorder nudges",
+      "who": "Medium risk, lower value",
+      "action": "Reminder emails timed to their usual gap between orders, featuring products they bought before.",
+      "channel": "Automated email",
+      "timing": "Ongoing",
+      "success": 0.08,
+      "customers": 1172,
+      "avg_risk_pct": 47.0,
+      "revenue_at_risk": 190632,
+      "revenue_saved": 15251,
+      "expected_churners": 551,
+      "churners_prevented": 44
+    },
+    {
+      "name": "Keep warm",
+      "who": "Low risk",
+      "action": "No special spend: regular newsletter; loyalty perks for high-value customers.",
+      "channel": "Newsletter",
+      "timing": "Ongoing",
+      "success": 0.0,
+      "customers": 2344,
+      "avg_risk_pct": 15.9,
+      "revenue_at_risk": 322251,
+      "revenue_saved": 0,
+      "expected_churners": 372,
+      "churners_prevented": 0
+    }
+  ],
+  "call_list": [
+    {
+      "customer_id": 15098,
+      "country": "United Kingdom",
+      "risk_pct": 38,
+      "days_since_last_order": 182,
+      "orders": 3,
+      "usual_gap_days": 91,
+      "normal_6m_spend": 39620,
+      "revenue_at_risk": 15163
+    },
+    {
+      "customer_id": 15749,
+      "country": "United Kingdom",
+      "risk_pct": 43,
+      "days_since_last_order": 235,
+      "orders": 3,
+      "usual_gap_days": 166,
+      "normal_6m_spend": 11806,
+      "revenue_at_risk": 5131
+    },
+    {
+      "customer_id": 12590,
+      "country": "Germany",
+      "risk_pct": 45,
+      "days_since_last_order": 211,
+      "orders": 1,
+      "usual_gap_days": 211,
+      "normal_6m_spend": 8048,
+      "revenue_at_risk": 3609
+    },
+    {
+      "customer_id": 12688,
+      "country": "Israel",
+      "risk_pct": 40,
+      "days_since_last_order": 113,
+      "orders": 1,
+      "usual_gap_days": 113,
+      "normal_6m_spend": 4874,
+      "revenue_at_risk": 1947
+    },
+    {
+      "customer_id": 12752,
+      "country": "Norway",
+      "risk_pct": 32,
+      "days_since_last_order": 81,
+      "orders": 1,
+      "usual_gap_days": 81,
+      "normal_6m_spend": 4367,
+      "revenue_at_risk": 1404
+    },
+    {
+      "customer_id": 12357,
+      "country": "Switzerland",
+      "risk_pct": 17,
+      "days_since_last_order": 33,
+      "orders": 2,
+      "usual_gap_days": 388,
+      "normal_6m_spend": 8180,
+      "revenue_at_risk": 1354
+    },
+    {
+      "customer_id": 12830,
+      "country": "United Kingdom",
+      "risk_pct": 18,
+      "days_since_last_order": 37,
+      "orders": 6,
+      "usual_gap_days": 34,
+      "normal_6m_spend": 6815,
+      "revenue_at_risk": 1250
+    },
+    {
+      "customer_id": 12753,
+      "country": "Japan",
+      "risk_pct": 10,
+      "days_since_last_order": 22,
+      "orders": 6,
+      "usual_gap_days": 72,
+      "normal_6m_spend": 10570,
+      "revenue_at_risk": 1093
+    },
+    {
+      "customer_id": 12536,
+      "country": "France",
+      "risk_pct": 25,
+      "days_since_last_order": 59,
+      "orders": 1,
+      "usual_gap_days": 59,
+      "normal_6m_spend": 4151,
+      "revenue_at_risk": 1056
+    },
+    {
+      "customer_id": 17444,
+      "country": "Canada",
+      "risk_pct": 42,
+      "days_since_last_order": 151,
+      "orders": 2,
+      "usual_gap_days": 172,
+      "normal_6m_spend": 2389,
+      "revenue_at_risk": 993
+    },
+    {
+      "customer_id": 16041,
+      "country": "United Kingdom",
+      "risk_pct": 30,
+      "days_since_last_order": 30,
+      "orders": 3,
+      "usual_gap_days": 70,
+      "normal_6m_spend": 3166,
+      "revenue_at_risk": 944
+    },
+    {
+      "customer_id": 16902,
+      "country": "United Kingdom",
+      "risk_pct": 54,
+      "days_since_last_order": 116,
+      "orders": 1,
+      "usual_gap_days": 116,
+      "normal_6m_spend": 1707,
+      "revenue_at_risk": 916
+    },
+    {
+      "customer_id": 15195,
+      "country": "United Kingdom",
+      "risk_pct": 23,
+      "days_since_last_order": 2,
+      "orders": 1,
+      "usual_gap_days": 2,
+      "normal_6m_spend": 3861,
+      "revenue_at_risk": 876
+    },
+    {
+      "customer_id": 16698,
+      "country": "United Kingdom",
+      "risk_pct": 61,
+      "days_since_last_order": 226,
+      "orders": 2,
+      "usual_gap_days": 253,
+      "normal_6m_spend": 1437,
+      "revenue_at_risk": 874
+    },
+    {
+      "customer_id": 13027,
+      "country": "United Kingdom",
+      "risk_pct": 19,
+      "days_since_last_order": 113,
+      "orders": 19,
+      "usual_gap_days": 38,
+      "normal_6m_spend": 4535,
+      "revenue_at_risk": 868
+    }
+  ]
+}

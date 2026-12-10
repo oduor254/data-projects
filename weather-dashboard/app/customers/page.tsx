@@ -103,7 +103,7 @@ export default function CustomersPage() {
                   <td className="num">{s.median_recency_days}</td>
                   <td className="num">{s.median_orders}</td>
                   <td className="num">{pounds(s.median_spend)}</td>
-                  <td>{s.action}</td>
+                  <td className="action-col">{s.action}</td>
                 </tr>
               ))}
             </tbody>
