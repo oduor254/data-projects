@@ -82,6 +82,7 @@ weather-dashboard/
 │   ├── customers/             /customers  RFM segments; reads rfm-summary.json written by ../customer-segmentation/report.py
 │   ├── customers/retention/   /customers/retention  runs ../customer-segmentation/sql/*.sql at build time, cohort heatmap
 │   ├── customers/churn/       /customers/churn  churn model results and recovery plan; reads churn-summary.json from ../customer-segmentation/churn_plan.py
+│   ├── customers/abtest/      /customers/abtest  landing-page A/B test; reads abtest-summary.json from ../customer-segmentation/abtest.py
 │   ├── Dashboard.tsx          the dashboard: views, tiles, charts, tables
 │   ├── ThemeButton.tsx        click to cycle through the five themes
 │   ├── globals.css            the five themes and the layout

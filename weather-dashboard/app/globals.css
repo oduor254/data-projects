@@ -344,3 +344,24 @@ code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-var
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .two-col { grid-template-columns: 1fr; }
 }
+
+/* ---------- A/B test page: difference chart (range bar + dot around a zero line) and running chart ---------- */
+.decision { border-left: 4px solid var(--series-1); }
+.decision p { margin: 0; }
+.forest { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.forest-row { display: grid; grid-template-columns: 210px 1fr 110px; align-items: center; gap: 12px; font-size: 14px; }
+.forest-track { position: relative; height: 18px; }
+.forest-track::before { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--axis); }
+.forest-range { position: absolute; top: 6px; height: 6px; border-radius: 3px; background: var(--series-1); opacity: 0.45; }
+.forest-dot {
+  position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%);
+  background: var(--series-1); box-shadow: 0 0 0 2px var(--surface-solid);
+}
+.forest-sub { display: block; font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.forest-axis { display: flex; justify-content: space-between; margin: 6px 0 0 222px; margin-right: 122px; font-size: 12px; color: var(--text-secondary); }
+.ci-band path, path.ci-band { fill: var(--series-1); fill-opacity: 0.18; }
+.zero-line line { stroke: var(--axis); stroke-dasharray: 4 4; }
+@media (max-width: 600px) {
+  .forest-row { grid-template-columns: 110px 1fr 76px; gap: 8px; font-size: 12px; }
+  .forest-axis { margin: 6px 0 0; }
+}

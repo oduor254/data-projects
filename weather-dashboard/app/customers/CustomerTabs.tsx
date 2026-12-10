@@ -1,10 +1,11 @@
 import Link from 'next/link'
 
-// The customer analytics section: one tab per analysis. Add A/B testing here when it exists.
+// The customer analytics section: one tab per analysis.
 const TABS = [
   { href: '/customers', label: 'Segmentation (RFM)' },
   { href: '/customers/retention', label: 'Retention (cohorts)' },
   { href: '/customers/churn', label: 'Churn (prediction)' },
+  { href: '/customers/abtest', label: 'A/B test' },
 ]
 
 export default function CustomerTabs({ active }: { active: string }) {

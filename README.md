@@ -9,7 +9,7 @@ Small, focused projects, one for each core data analytics skill. The first three
 | [Weather ETL Pipeline](weather-etl/) | Python, REST APIs, PostgreSQL, scheduling | Pulls daily weather for 14 major cities from a public API, cleans it, and loads it into local and cloud PostgreSQL every day. 35,000+ rows since 2020. [Project page](https://data-projects-eight.vercel.app/etl) |
 | [SQL Weather Analysis](sql-weather-analysis/) | SQL | Six questions answered on that data, from aggregates to window functions and a gaps-and-islands query. [Queries and live results](https://data-projects-eight.vercel.app/sql) |
 | [World Weather Dashboard](weather-dashboard/) | Full-stack: Next.js, API design, Postgres, Vercel | Live conditions plus history for all 14 cities, with five themes. [Live demo](https://data-projects-eight.vercel.app/weather) |
-| [Customer Segmentation, Retention and Churn](customer-segmentation/) | Python, pandas, SQL, scikit-learn, customer analytics | Segments 5,800+ real customers of a UK online retailer with RFM (14% of customers bring in 52% of revenue), tracks monthly cohorts in SQL (new customers fell 54% while retention held steady), and predicts churn (AUC 0.79) with a recovery plan. [Segmentation](https://data-projects-eight.vercel.app/customers) · [Retention](https://data-projects-eight.vercel.app/customers/retention) · [Churn](https://data-projects-eight.vercel.app/customers/churn) |
+| [Customer Segmentation, Retention, Churn and A/B Testing](customer-segmentation/) | Python, pandas, SQL, scikit-learn, SciPy, customer analytics | Segments 5,800+ real customers of a UK online retailer with RFM (14% of customers bring in 52% of revenue), tracks monthly cohorts in SQL (new customers fell 54% while retention held steady), and predicts churn (AUC 0.79) with a recovery plan, and analyses a 290,000-user landing-page A/B test (no winner: keep the old page). [Segmentation](https://data-projects-eight.vercel.app/customers) · [Retention](https://data-projects-eight.vercel.app/customers/retention) · [Churn](https://data-projects-eight.vercel.app/customers/churn) · [A/B test](https://data-projects-eight.vercel.app/customers/abtest) |
 
 ## How it fits together
 
@@ -29,7 +29,7 @@ flowchart LR
 |---|---|
 | Data collection | Python, `requests`, REST APIs, JSON |
 | Storage | PostgreSQL 18 (local), Neon (cloud Postgres) |
-| Analysis | SQL: CTEs, window functions (`RANK`, `LAG`, rolling sums), gaps and islands, cohort analysis; Python: pandas, RFM segmentation, scikit-learn churn model |
+| Analysis | SQL: CTEs, window functions (`RANK`, `LAG`, rolling sums), gaps and islands, cohort analysis; Python: pandas, RFM segmentation, scikit-learn churn model, A/B testing (z-test, power) |
 | Automation | GitHub Actions workflow, Windows Task Scheduler |
 | Backend | Next.js API routes, parameterised SQL, CDN caching |
 | Frontend | React, TypeScript, Recharts, CSS themes |

@@ -1,12 +1,13 @@
-# Customer Segmentation (RFM), Retention and Churn
+# Customer Segmentation (RFM), Retention, Churn and A/B Testing
 
-**Live findings: [Segmentation](https://data-projects-eight.vercel.app/customers) · [Retention](https://data-projects-eight.vercel.app/customers/retention) · [Churn](https://data-projects-eight.vercel.app/customers/churn)**
+**Live findings: [Segmentation](https://data-projects-eight.vercel.app/customers) · [Retention](https://data-projects-eight.vercel.app/customers/retention) · [Churn](https://data-projects-eight.vercel.app/customers/churn) · [A/B test](https://data-projects-eight.vercel.app/customers/abtest)**
 
-Customer analytics on one real retailer's data, in parts:
+Customer analytics on real data, in four parts (parts 1–3 share one retailer's data; part 4 uses a real website experiment):
 
 1. **Segmentation (RFM)** in Python and pandas: who the best customers are, who is slipping away, and what to do about each group.
 2. **Retention (cohort analysis)** in PostgreSQL: do new customers come back, and is the business getting better or worse at winning and keeping them?
 3. **Churn prediction** with scikit-learn: which customers are likely to stop buying, why, and a recovery plan to keep as many as possible.
+4. **A/B testing** with SciPy: did a new landing page get more visitors to buy, and should it launch?
 
 # Part 1: Segmentation (RFM)
 
@@ -164,6 +165,30 @@ python churn_plan.py
 
 **Limits:** the model learned from a June–December window and is applied to December–June, the quietest season, so risk may read high for customers who simply pause after Christmas. Savings ignore discount costs.
 
+# Part 4: A/B test of a new landing page
+
+An online shop split visitors at random: **control** saw the old landing page, **treatment** a new one. Did the new page get a higher share to buy (the **conversion rate**)? Data: 294,478 rows from a real January 2017 experiment (Udacity's public A/B test dataset), 22 days, three countries.
+
+**Results**
+
+- **Data problems found and fixed:** 3,893 rows had a group/page mismatch (e.g. a control user shown the new page), so we can't tell what they saw, and they were dropped. One user appeared twice; their first visit was kept. That leaves 290,584 users.
+- **The split is healthy:** 145,274 vs 145,310 users, as even as chance predicts (sample-ratio check p = 0.95).
+- **No winner:** old page 12.04%, new page 11.88%: a difference of −0.16 percentage points (pp), 95% range −0.39 to +0.08 pp, p = 0.19.
+- **The test was big enough:** it would catch a true lift of 0.34 pp (2.8% relative) 80% of the time. Proving a 0.1 pp lift would need about 1.66 million users per group.
+- **No country differs:** Canada, the UK and the US are all within chance (none near the Bonferroni threshold of p < 0.0167 for three tests).
+- **Decision: keep the old page.** Test bolder changes next, fix the assignment bug, and fix the sample size before starting rather than stopping when a result looks good.
+
+**How it's built**
+
+- [`abtest.py`](abtest.py): downloads the data if missing, cleans it with a log, checks the split, runs a two-proportion z-test with a 95% confidence interval, computes the minimum detectable effect, splits by country and by day, and writes the website summary. Tested in [`test_abtest.py`](test_abtest.py) against textbook values.
+
+```powershell
+python test_abtest.py
+python abtest.py
+```
+
+**Limits:** one metric (conversion on the visit, no revenue), three weeks only, and the company isn't named.
+
 ## Limits
 
 - **Data:** the data is public and anonymised, and it covers one retailer. The segment thresholds are the common defaults; a real business would tune them to its own buying cycle. For a wholesaler, "recent" might reasonably mean 60 days.
@@ -187,8 +212,9 @@ customer-segmentation/
 ├── churn_features.py  churn features and labels as of a cut-off
 ├── churn_model.py     train and evaluate the churn model
 ├── churn_plan.py      score customers, recovery plan, website summary
+├── abtest.py          A/B test: cleaning, checks, z-test, power, website summary
 ├── test_*.py          unit tests for each step
 └── requirements.txt
 ```
 
-Data: [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii), UCI Machine Learning Repository (CC BY 4.0).
+Data: [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii), UCI Machine Learning Repository (CC BY 4.0). A/B test: Udacity Data Analyst course dataset, via [ozlerhakan/ab-test](https://github.com/ozlerhakan/ab-test).
